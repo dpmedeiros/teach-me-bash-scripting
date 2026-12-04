@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean up after a controlled interruption | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 32 · <a href="../index.html#unit-7">Processes and scheduled jobs</a></p>
+<h1>Clean up after a controlled interruption</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A temporary file may survive a script that exits early. Install an <code>EXIT</code> trap after you create the file. For signals that should terminate the job, install a signal handler that exits so the same cleanup path runs.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">cat &gt; interrupted.sh &lt;&lt;'BASH'
+tmp=$(mktemp ./.work.XXXXXXXX) || exit 1
+trap 'rm -f -- &quot;$tmp&quot;' EXIT
+trap 'exit 143' TERM
+printf 'working\n' &gt; &quot;$tmp&quot; || exit 1
+kill -TERM &quot;$BASHPID&quot;
+printf 'finished\n'
+BASH
+bash interrupted.sh
+printf 'status=%s\n' &quot;$?&quot;
+find . -name '.work.*' -print
+</code></pre>
+<p>The script sends <code>TERM</code> to its own Bash process at a known point, so this experiment has no timing dependency. The signal trap exits with 143. The exit trap then removes the temporary file. <code>BASHPID</code> names the current Bash process even in contexts where <code>$$</code> still refers to the parent shell.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>How many <code>.work.*</code> paths should <code>find</code> print after this controlled interruption in a fresh directory?</p></div>
+<form class="prediction" data-answer="0" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>0</code></p><p>The exit handler removed the one file the script created. SIGKILL and power loss bypass ordinary shell cleanup, so recovery from those cases requires a different strategy.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Modify the script to accept either <code>finish</code> or <code>interrupt</code>. In both cases it should remove the temporary file. Print <code>finished</code> and return 0 on a normal run. For <code>interrupt</code>, return 143 without a completion message. Test both statuses and inspect the filesystem after each run.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><p>Replace the <code>kill</code> line with the following <code>case</code>. Keep the final <code>printf</code> after it.</p>
+<pre><code class="language-bash">case ${1-} in
+    finish) ;;
+    interrupt) kill -TERM &quot;$BASHPID&quot; ;;
+    *) printf 'expected finish or interrupt\n' &gt;&amp;2; exit 2 ;;
+esac
+</code></pre>
+<p>Run <code>bash interrupted.sh finish</code> and <code>bash interrupted.sh interrupt</code>. A trap set with single quotes expands <code>"$tmp"</code> when the trap runs. If a Bash script waits on an external foreground command, the timing of trap delivery can differ from this self-signal example.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Look up when Bash can defer a trap and when it runs an <code>EXIT</code> handler. <a href="https://www.gnu.org/software/bash/manual/html_node/Signals.html">GNU Bash manual, Signals</a> · <a href="https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html">Bourne Shell Builtins</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0031-wait-for-a-child.html" rel="prev"><small>Previous lesson</small>Wait for the process you started</a><a href="0033-bound-parallel-work.html" rel="next"><small>Next lesson</small>Run independent jobs in bounded batches</a></nav>
+</footer>
+</main>
+</body>
+</html>

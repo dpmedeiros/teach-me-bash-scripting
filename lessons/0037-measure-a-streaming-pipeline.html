@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measure the cost of starting a process per line | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 37 · <a href="../index.html#unit-8">Portability and independent projects</a></p>
+<h1>Measure the cost of starting a process per line</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>Two programs can compute the same total while doing very different amounts of work. Verify their bytes first. Then vary the number of input rows and measure the time on your machine.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">awk 'BEGIN { for (i=1; i&lt;=200; i++) print &quot;build=7&quot; }' &gt; records
+cat &gt; per-row.sh &lt;&lt;'BASH'
+while IFS= read -r row; do
+    printf '%s\n' &quot;$row&quot; | cut -d= -f2
+done
+BASH
+time bash per-row.sh &lt; records &gt; slow.out
+time cut -d= -f2 &lt; records &gt; batch.out
+cmp slow.out batch.out
+wc -l &lt; batch.out
+</code></pre>
+<p>One version starts an external <code>cut</code> for every row. The other starts one <code>cut</code> for the whole stream. Bash's <code>time</code> prints elapsed, user CPU and system CPU time to standard error. The fixture contains only complete newline-terminated records, so both programs produce identical output here.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>For 200 rows, how many external <code>cut</code> invocations does the single-command version start?</p></div>
+<form class="prediction" data-answer="1" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>1</code></p><p>It reads until the input reaches end-of-file. The loop starts 200 copies of <code>cut</code>, as well as doing the work of its pipelines.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Repeat the comparison with 20 and 400 records. Run each size several times, redirect the results into files, and compare them after each run. Record elapsed times and explain one reason why your ratios might vary. Then write a Bash-only loop using prefix removal and compare its output on this same fixture.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">while IFS= read -r row; do
+    printf '%s\n' &quot;${row#*=}&quot;
+done &lt; records &gt; builtin.out
+cmp batch.out builtin.out
+</code></pre>
+<p>The prefix pattern removes through the first equals sign. This matches <code>cut -f2</code> on the exercise's exactly-two-field data. Add <code>build=7=extra</code> as a counterexample and explain why the two implementations now differ. When benchmarking, distinguish the measured data shape and machine load from a prediction for another workload.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read how Bash times a pipeline and which field <code>cut</code> selects when the delimiter occurs more than once. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">GNU Bash manual, Pipelines</a> · <a href="https://www.gnu.org/software/coreutils/manual/html_node/cut-invocation.html">GNU Coreutils, cut</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0036-port-a-script-to-sh.html" rel="prev"><small>Previous lesson</small>Port an argument loop to POSIX sh</a><a href="0038-package-a-release-tree.html" rel="next"><small>Next lesson</small>Package a release tree</a></nav>
+</footer>
+</main>
+</body>
+</html>

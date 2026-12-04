@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux toolbox | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html" aria-current="page">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<article class="reference"><header class="page-title">
+<p class="eyebrow">Course reference</p><h1>Linux toolbox</h1></header>
+<div class="rich"><p>Choose a utility by the input you have and the result you need. The examples assume an ordinary Linux user account. Any command that creates or replaces a file belongs in your <a href="../index.html#practice">practice directory</a>. Names such as <code>input</code> and <code>report</code> stand for your own practice files.</p>
+<h2 id="check-what-this-machine-provides">Check what this machine provides</h2>
+<p>Bash implements builtins such as <code>cd</code>, <code>read</code>, <code>getopts</code> and usually handles <code>printf</code> itself. Linux distributions commonly package many external file and text utilities as GNU Coreutils. <code>find</code> and <code>xargs</code> come from Findutils on a GNU system. GNU grep, sed, tar and gzip are separate projects. The <code>awk</code> command may run GNU awk, mawk, or another implementation. The course's ordinary awk programs use common language features. The Linux projects use <code>/dev/stderr</code> for diagnostics.</p>
+<p>POSIX is an interface standard. A distribution decides which implementations and optional packages its installer includes. The course uses Bash with GNU userland as its practice environment, and identifies interfaces you can use when a script targets POSIX <code>sh</code>. A minimal container or BusyBox system can offer a smaller set of commands and flags. <a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/contents.html">POSIX shell and utilities</a> · <a href="https://www.debian.org/doc/manuals/debian-reference/ch12.en.html">Debian Reference on shell programming</a></p>
+<pre><code class="language-bash">type -a printf
+help read
+command -v awk
+command -v flock
+getconf ARG_MAX
+</code></pre>
+<p><code>type -a</code> lists Bash's lookup candidates. <code>help</code> describes a Bash builtin. <code>command -v</code> gives the current shell's resolution and returns nonzero if the command is unavailable. <code>getconf ARG_MAX</code> queries the system's argument-size limit in bytes.</p>
+<p>For local manuals, try <code>man 1 sort</code> or <code>info coreutils</code> where installed. GNU sort accepts <code>--version</code>. Other implementations offer different flags. The Mac appendix compares GNU and macOS syntax for querying a file's size. <a href="../appendix/zsh/index.html#three-things-to-check-on-a-mac">Using zsh on a Mac</a></p>
+<h2 id="work-with-files-and-directories">Work with files and directories</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Example</th>
+<th>Result or side effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identify your working directory</td>
+<td><code>pwd -P</code></td>
+<td>Prints the physical path after resolving symbolic links.</td>
+</tr>
+<tr>
+<td>Inspect a directory or a file's entry</td>
+<td><code>ls -ld ./reports</code></td>
+<td>Shows mode, owner and other metadata of the named entry. Use <code>ls -A</code> to see hidden entries.</td>
+</tr>
+<tr>
+<td>Create a directory tree</td>
+<td><code>mkdir -p ./reports/daily</code></td>
+<td>Creates missing directories. <code>rmdir ./reports/daily</code> removes it only while empty.</td>
+</tr>
+<tr>
+<td>Create an empty file or update its times</td>
+<td><code>touch ./stamp</code></td>
+<td>An existing file keeps its contents.</td>
+</tr>
+<tr>
+<td>Copy or move one file</td>
+<td><code>cp ./draft ./copy</code> or <code>mv ./draft ./final</code></td>
+<td>Copies the contents or moves the name. An existing destination may be replaced.</td>
+</tr>
+<tr>
+<td>Remove one practice file</td>
+<td><code>rm -i ./copy</code></td>
+<td>Prompts before removing that name. <code>./</code> disambiguates a local name starting with a dash.</td>
+</tr>
+<tr>
+<td>Split a path for display</td>
+<td><code>dirname ./out/report.tsv</code> and <code>basename ./out/report.tsv</code></td>
+<td>Print the directory part or the final name. For a shell variable whose trailing newlines matter, use parameter expansion directly.</td>
+</tr>
+<tr>
+<td>Inspect or make a link</td>
+<td><code>ln ./report ./second-name</code> or <code>ln -s report ./current</code></td>
+<td>A hard link names the same file. A symbolic link stores a path. <code>readlink ./current</code> prints that stored path.</td>
+</tr>
+<tr>
+<td>Set access</td>
+<td><code>chmod u+x ./script</code> and <code>umask</code></td>
+<td>The former changes a mode. The latter shows the current shell's mask for new files.</td>
+</tr>
+<tr>
+<td>Inspect exact metadata with GNU stat</td>
+<td><code>stat -c '%a %i %s %n' ./report</code></td>
+<td>Prints mode, inode number, byte size and name for human inspection.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>cp</code> and <code>mv</code> take a destination directory as well as a destination filename. For an exact output pathname on GNU systems, <code>mv -T -- "$tmp" "$output"</code> avoids accidentally moving a file inside a directory. <a href="https://www.gnu.org/software/coreutils/manual/coreutils.html">GNU Coreutils manual</a> · <a href="../lessons/0023-inspect-links-and-permissions.html">Link and permission exercise</a></p>
+<h2 id="work-with-a-stream-of-text">Work with a stream of text</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Example</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Write structured output</td>
+<td><code>printf '%s\n' "$value"</code></td>
+<td>A fixed format keeps percent signs in the value literal.</td>
+</tr>
+<tr>
+<td>Concatenate or number lines</td>
+<td><code>cat part1 part2</code> or <code>nl -ba notes</code></td>
+<td>The first joins file contents in order. The second numbers all lines, including blank ones.</td>
+</tr>
+<tr>
+<td>Inspect the beginning or end</td>
+<td><code>head -n 5 report</code> or <code>tail -n 5 report</code></td>
+<td>Prints up to five lines. <code>tail -f log</code> follows appended data until interrupted.</td>
+</tr>
+<tr>
+<td>Count bytes, characters or newlines</td>
+<td><code>wc -c &lt; input</code>, <code>wc -m &lt; input</code>, <code>wc -l &lt; input</code></td>
+<td>Characters depend on the locale. The final incomplete line contributes zero newline bytes.</td>
+</tr>
+<tr>
+<td>See hidden bytes</td>
+<td><code>od -An -tx1 input</code></td>
+<td>Displays bytes in hexadecimal. A tab is <code>09</code> and a newline is <code>0a</code>.</td>
+</tr>
+<tr>
+<td>Split or pair simple columns</td>
+<td><code>cut -f 2 jobs.tsv</code> or <code>paste left right</code></td>
+<td>Uses tab-separated fields or pairs records by their position.</td>
+</tr>
+<tr>
+<td>Translate characters</td>
+<td><code>tr '[:lower:]' '[:upper:]' &lt; words</code></td>
+<td>Transforms character sets under the active locale.</td>
+</tr>
+<tr>
+<td>Keep a copy of a stream</td>
+<td><code>tee saved &lt; input</code></td>
+<td>Writes the same data to standard output and the file. <code>-a</code> appends to the file.</td>
+</tr>
+<tr>
+<td>Select matching lines</td>
+<td><code>grep -F -e "$needle" input</code> or <code>grep -E '^[0-9]+$' input</code></td>
+<td>Fixed text searches and regular expressions have different pattern rules.</td>
+</tr>
+<tr>
+<td>Apply a line edit</td>
+<td><code>sed 's/^old=/new=/' config</code></td>
+<td>Writes edited lines to standard output.</td>
+</tr>
+<tr>
+<td>Process fields and accumulate values</td>
+<td><code>awk -F '\t' '{ n[$1]++ } END { for (k in n) print k,n[k] }' input</code></td>
+<td>Keeps one counter per distinct first field. Sort the result if order matters.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a stream too large to fit in memory, <code>awk</code> can calculate a running sum in constant space. Counts grouped by service need memory proportional to the number of distinct services. An external GNU <code>sort</code> can spill data into temporary files. <a href="https://www.gnu.org/software/coreutils/manual/coreutils.html">Coreutils text utilities</a> · <a href="https://www.gnu.org/software/grep/manual/grep.html">GNU grep</a> · <a href="https://www.gnu.org/software/sed/manual/sed.html">GNU sed</a> · <a href="https://www.gnu.org/software/gawk/manual/gawk.html">GNU Awk User’s Guide</a></p>
+<h2 id="order-compare-and-join">Order, compare and join</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Command or pair</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sort names in byte order</td>
+<td><code>LC_ALL=C sort names</code></td>
+<td>Repeatable order for a particular byte sequence.</td>
+</tr>
+<tr>
+<td>Sort measurements numerically</td>
+<td><code>sort -n counts</code></td>
+<td>Places 2 before 10 when the inputs start with those numbers.</td>
+</tr>
+<tr>
+<td>Count repeats</td>
+<td><code>sort names &gt; ordered</code>, then <code>uniq -c ordered</code></td>
+<td>Counts adjacent equal records after ordering them.</td>
+</tr>
+<tr>
+<td>Merge by first field</td>
+<td><code>join owners.sorted totals.sorted</code></td>
+<td>Emits joined records for matching keys. Sort both inputs on the join field under the same locale first.</td>
+</tr>
+<tr>
+<td>Show names present only in the second set</td>
+<td><code>comm -13 before.sorted after.sorted</code></td>
+<td>Assumes inputs ordered under the same locale. Use one row per key for set operations.</td>
+</tr>
+<tr>
+<td>Review changed text</td>
+<td><code>diff -u before after</code></td>
+<td>Shows changed lines with context. A difference returns status 1.</td>
+</tr>
+<tr>
+<td>Test exact bytes</td>
+<td><code>cmp -s before after</code></td>
+<td>Status 0 for identical contents, 1 for a difference, greater than 1 for trouble.</td>
+</tr>
+</tbody>
+</table></div>
+<p>GNU <code>sort -k2,2n</code> selects field two as a numeric key. Plain <code>sort -u</code> identifies duplicates according to its active comparison rules. When you add a restricted sort key, <code>-u</code> can suppress lines whose other fields differ. <a href="https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html">GNU sort</a> · <a href="../lessons/0020-compare-sorted-records.html">Comparison exercise</a></p>
+<h2 id="walk-a-tree-or-package-its-files">Walk a tree or package its files</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Example</th>
+<th>Result or side effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find regular shell scripts</td>
+<td><code>find . -type f -name '*.sh' -print</code></td>
+<td>Prints matching paths for human inspection. Quoting keeps the pattern for <code>find</code> to apply.</td>
+</tr>
+<tr>
+<td>Give paths directly to a command</td>
+<td><code>find . -type f -exec wc -c {} +</code></td>
+<td>Batches separate filenames into argument lists and avoids delimiter parsing.</td>
+</tr>
+<tr>
+<td>Pass arbitrary filenames between tools</td>
+<td><code>find . -type f -print0</code> with <code>xargs -0</code></td>
+<td>NUL separates names, including names containing whitespace, quotes or newlines.</td>
+</tr>
+<tr>
+<td>Create or inspect a gzip archive</td>
+<td><code>tar -czf out.tar.gz tree</code> or <code>tar -tzf out.tar.gz</code></td>
+<td>Creates a compressed archive, or lists an existing one's members.</td>
+</tr>
+<tr>
+<td>Verify gzip data</td>
+<td><code>gzip -t out.tar.gz</code></td>
+<td>Checks the compressed stream's integrity. A separate restore exercises the archive contents and paths.</td>
+</tr>
+<tr>
+<td>Record a digest</td>
+<td><code>sha256sum out.tar.gz &gt; sums</code>, then <code>sha256sum -c sums</code></td>
+<td>Detects changes relative to the recorded bytes. <code>cksum input</code> supplies a portable CRC and byte count for a different purpose.</td>
+</tr>
+<tr>
+<td>Allocate a unique scratch directory</td>
+<td><code>mktemp -d</code></td>
+<td>Creates the directory and prints its name. Use an explicit template in a destination directory to stage a same-filesystem rename.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Most default GNU/Linux environments supply tar and gzip. The archive projects use GNU tar's NUL-delimited list support. On older POSIX targets without <code>find -print0</code> or <code>xargs -0</code>, <code>find ... -exec ... {} +</code> is often the simpler interface. <a href="https://www.gnu.org/software/findutils/manual/find.html">GNU Findutils</a> · <a href="https://www.gnu.org/software/tar/manual/tar.html">GNU tar</a> · <a href="https://www.gnu.org/software/gzip/manual/gzip.html">GNU gzip</a></p>
+<h2 id="read-system-state-and-manage-a-job">Read system state and manage a job</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Example</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identify the account or system</td>
+<td><code>id</code>, <code>uname -s</code>, <code>uname -m</code></td>
+<td>Prints identity, kernel name, or machine type.</td>
+</tr>
+<tr>
+<td>Print a UTC timestamp</td>
+<td><code>date -u '+%Y-%m-%dT%H:%M:%SZ'</code></td>
+<td>A sortable UTC timestamp. GNU <code>date -d</code> also parses date expressions.</td>
+</tr>
+<tr>
+<td>See capacity versus usage of a directory tree</td>
+<td><code>df -Pk .</code> and <code>du -sk .</code></td>
+<td>Reports filesystem capacity/free space and the tree's disk usage in 1 KiB units respectively.</td>
+</tr>
+<tr>
+<td>Inspect a process you started</td>
+<td><code>ps -p "$pid" -o pid=,comm=</code></td>
+<td>Selects the PID and suppresses the headings. Save it from <code>$!</code> at launch.</td>
+</tr>
+<tr>
+<td>Signal and join that child</td>
+<td><code>kill -TERM "$pid"</code>, then <code>wait "$pid"</code></td>
+<td>Requests termination and retrieves the child's actual result.</td>
+</tr>
+<tr>
+<td>Give a job a deadline</td>
+<td><code>timeout 1 sleep 5</code></td>
+<td>GNU timeout normally reports 124 when this deadline expires.</td>
+</tr>
+<tr>
+<td>Serialize cooperating jobs</td>
+<td><code>flock -n job.lock command_name</code></td>
+<td>util-linux <code>flock</code> runs the command after acquiring a lock. Availability depends on the distribution.</td>
+</tr>
+<tr>
+<td>Probe scheduler behavior locally</td>
+<td><code>env -i PATH=/usr/bin:/bin LC_ALL=C bash script.sh</code></td>
+<td>Starts with only the named environment supplied to Bash. Specify any input paths the script needs.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>ps</code> implementation on a full Linux system is often procps-ng. <code>flock</code> comes from util-linux. Cron, systemd timers, ShellCheck, and a second shell such as dash are optional for this course. You can complete the scheduling rehearsal on a machine that has no scheduler running. <a href="https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html">Bash job control</a> · <a href="https://man7.org/linux/man-pages/man1/flock.1.html">util-linux flock</a> · <a href="../lessons/0035-rehearse-a-scheduled-job.html">Scheduled job exercise</a></p>
+<h2 id="practice-choosing-the-tool">Practice choosing the tool</h2>
+<p>A build produced these three questions. Try to choose a command for each before reading the linked exercise.</p>
+<ul>
+<li>Which services appeared today for the first time? Match the comparison by key, ensuring both inputs use the same ordering. <a href="../lessons/0020-compare-sorted-records.html">Compare sorted records</a></li>
+<li>Which source files should go into a release, including those whose names contain a newline? Preserve the separation between filenames through the entire pipeline. <a href="../lessons/0038-package-a-release-tree.html">Package a release tree</a></li>
+<li>Is the filesystem over the alert threshold, or did the measurement fail? Test both with saved output. <a href="../lessons/0039-write-a-disk-space-check.html">Write a disk-space check</a></li>
+</ul></div></article>
+</main>
+</body>
+</html>

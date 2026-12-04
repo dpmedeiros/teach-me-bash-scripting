@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify an archive by restoring it | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 25 · <a href="../index.html#unit-5">Reliable file operations</a></p>
+<h1>Verify an archive by restoring it</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>An archive is useful when you can get the files back. GNU <code>tar</code> packs named paths into one file. Its <code>-z</code> option applies gzip compression. Create an archive from a small known tree and check a restore in a different directory.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">mkdir -p release/docs restored
+printf 'v1\n' &gt; release/VERSION
+printf 'run the test\n' &gt; 'release/docs/quick start'
+tar -czf release.tar.gz release
+tar -tzf release.tar.gz
+tar -xzf release.tar.gz -C restored
+diff -r release restored/release
+</code></pre>
+<p><code>-c</code> creates, <code>-t</code> lists, <code>-x</code> extracts, and <code>-f</code> names the archive file. <code>-C restored</code> changes the extraction directory for this command. A silent <code>diff -r</code> with status zero means the file contents it compared match. Here the tree contains just ordinary directories and text files you created.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>If the restored text and original text differ, what exit status does GNU <code>diff</code> return for a successful comparison that found differences?</p></div>
+<form class="prediction" data-answer="1" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>1</code></p><p>Status zero means the compared contents match. A status greater than one reports trouble performing the comparison.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Use <code>sha256sum</code> to record the archive's digest, then verify it. Make a second copy of the archive, append one byte to <em>the checked copy</em>, and rerun the check. Restore the original bytes from your spare and check again. Explain what the digest check adds to listing the archive.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">sha256sum release.tar.gz &gt; archive.sha256
+cp release.tar.gz spare.tar.gz
+sha256sum -c archive.sha256
+printf 'x' &gt;&gt; release.tar.gz
+sha256sum -c archive.sha256
+printf 'changed status=%s\n' &quot;$?&quot;
+cp spare.tar.gz release.tar.gz
+sha256sum -c archive.sha256
+</code></pre>
+<p>The intact and repaired archives pass. The altered copy fails because its bytes differ from those recorded. The digest relies on a trusted reference checksum. The earlier restore separately exercised the path layout and contents.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read the archive operations alongside checksum verification. Listing, restoring and hashing test different properties. <a href="https://www.gnu.org/software/tar/manual/tar.html">GNU tar manual</a> · <a href="https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html">GNU Coreutils, sha2 utilities</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0024-publish-a-file-atomically.html" rel="prev"><small>Previous lesson</small>Preserve yesterday&#x27;s report when today&#x27;s writer fails</a><a href="0026-parse-command-line-options.html" rel="next"><small>Next lesson</small>Parse options without losing filenames</a></nav>
+</footer>
+</main>
+</body>
+</html>

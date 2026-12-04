@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rehearse a scheduled job with an empty environment | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 35 · <a href="../index.html#unit-7">Processes and scheduled jobs</a></p>
+<h1>Rehearse a scheduled job with an empty environment</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A scheduled job can have a different working directory, search path, and environment from your terminal. Reproduce those differences locally before giving the script to a scheduler.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">mkdir -p jobs inputs elsewhere
+printf 'ready\n' &gt; inputs/state
+cat &gt; jobs/read-state &lt;&lt;'BASH'
+#!/usr/bin/env bash
+if [ &quot;$#&quot; -ne 1 ]; then
+    printf 'usage: read-state ABSOLUTE_INPUT\n' &gt;&amp;2
+    exit 2
+fi
+cat -- &quot;$1&quot;
+BASH
+root=$PWD
+(
+    cd elsewhere || exit 1
+    env -i PATH=/usr/bin:/bin HOME=&quot;$HOME&quot; LC_ALL=C \
+        bash &quot;$root/jobs/read-state&quot; &quot;$root/inputs/state&quot;
+)
+</code></pre>
+<p><code>env -i</code> starts the command with a cleared environment and the explicitly listed variables. The surrounding shell expands <code>"$root/..."</code> before <code>env</code> starts, so the job receives full paths. You should see <code>ready</code> even though its working directory is <code>elsewhere</code>.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>In the same setup, would the relative operand <code>inputs/state</code> resolve inside <code>elsewhere</code> or inside <code>jobs</code>? Enter the directory name.</p></div>
+<form class="prediction" data-answer="elsewhere" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>elsewhere</code></p><p>A command's relative file operands resolve from its working directory. Naming the script by an absolute path does not change that directory.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Rehearse both success and missing input from <code>elsewhere</code>, redirecting each job's output and diagnostic to separate files. Then draft a <strong>user crontab</strong> entry for 06:15 daily assuming the installed script and input are under <code>/opt/reports</code>. A crontab is a scheduler's table of time fields and commands. The local rehearsal is sufficient for the exercise.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">root=$PWD
+(
+    cd elsewhere || exit 1
+    for file in state missing; do
+        env -i PATH=/usr/bin:/bin HOME=&quot;$HOME&quot; LC_ALL=C \
+            bash &quot;$root/jobs/read-state&quot; &quot;$root/inputs/$file&quot; &gt; &quot;$file.out&quot; 2&gt; &quot;$file.err&quot;
+        printf '%s=%s\n' &quot;$file&quot; &quot;$?&quot;
+    done
+)
+</code></pre>
+<p>The good run writes <code>ready</code> to <code>state.out</code> and succeeds. The missing run returns nonzero with a diagnostic in <code>missing.err</code>. In a user crontab, a suitable entry is <code>15 6 * * * /bin/bash /opt/reports/jobs/read-state /opt/reports/inputs/state</code> on a host with Bash at <code>/bin/bash</code>. Scheduler availability and time zone depend on the host. On a systemd host the corresponding timer expression is <code>OnCalendar=*-*-* 06:15:00</code>, paired with a service defining <code>ExecStart=</code>.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Check your scheduler's time fields and environment. Cronie and systemd document their own scheduling rules. <a href="https://github.com/cronie-crond/cronie/blob/master/man/crontab.5">Cronie, crontab file format</a> · <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html">systemd.timer</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0034-lock-a-shared-update.html" rel="prev"><small>Previous lesson</small>Keep two writers from racing</a><a href="0036-port-a-script-to-sh.html" rel="next"><small>Next lesson</small>Port an argument loop to POSIX sh</a></nav>
+</footer>
+</main>
+</body>
+</html>

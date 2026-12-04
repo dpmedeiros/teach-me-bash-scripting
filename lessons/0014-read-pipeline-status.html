@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the stage that failed | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 14 · <a href="../index.html#unit-3">Files, streams, and pipelines</a></p>
+<h1>Find the stage that failed</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A pipe connects the standard output of one command to the standard input of the next. Each stage has its own exit status. When the last stage can succeed with empty input, the status of the whole pipeline deserves a closer look.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">set +o pipefail
+false | cat
+printf 'pipeline=%s stages=%s\n' &quot;$?&quot; &quot;${PIPESTATUS[*]}&quot;
+set -o pipefail
+false | cat
+printf 'pipeline=%s stages=%s\n' &quot;$?&quot; &quot;${PIPESTATUS[*]}&quot;
+</code></pre>
+<p><code>false</code> returns 1 and produces no bytes. <code>cat</code> reaches end-of-file and returns 0. With Bash's default setting the pipeline returns the last stage's status. With <code>pipefail</code> enabled it returns the rightmost nonzero status, or zero when every stage succeeds. Read <code>PIPESTATUS</code> immediately. Even an assignment is a new command.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>With <code>pipefail</code> enabled, what status does <code>(exit 4) | (exit 7) | cat</code> return?</p></div>
+<form class="prediction" data-answer="7" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>7</code></p><p>The middle process supplies the rightmost nonzero status. The three Bash <code>PIPESTATUS</code> entries are 4, 7, and 0.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write two pipelines that search for <code>absent</code> in a file containing only <code>present</code>, then count matches with <code>wc -l</code>. Compare the output and pipeline status with <code>pipefail</code> off and on. Repeat using a missing file. Decide whether a report of zero matches is valid data for your script.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">printf 'present\n' &gt; words
+set +o pipefail
+grep -F absent words | wc -l
+printf 'default=%s\n' &quot;$?&quot;
+set -o pipefail
+grep -F absent words | wc -l
+printf 'no match=%s\n' &quot;$?&quot;
+grep -F absent missing | wc -l
+printf 'read error=%s\n' &quot;$?&quot;
+</code></pre>
+<p>All three counts are zero. On GNU grep the statuses printed here are 0, 1, and 2, respectively. Only the missing input also produces a read diagnostic. An early-exiting reader such as <code>head</code> can also close a pipe while its writer is active, so a writer may receive <code>SIGPIPE</code> even after the reader obtained everything it wanted.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read the definition of a pipeline's status alongside the three possible GNU grep outcomes. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">GNU Bash manual, Pipelines</a> · <a href="https://www.gnu.org/software/grep/manual/grep.html#Exit-Status">GNU grep, Exit Status</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0013-choose-how-to-supply-text.html" rel="prev"><small>Previous lesson</small>Keep the right newlines when passing text</a><a href="0015-read-lines-without-losing-data.html" rel="next"><small>Next lesson</small>Read the last line even when its newline is missing</a></nav>
+</footer>
+</main>
+</body>
+</html>

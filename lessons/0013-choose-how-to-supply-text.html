@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep the right newlines when passing text | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 13 · <a href="../index.html#unit-3">Files, streams, and pipelines</a></p>
+<h1>Keep the right newlines when passing text</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A function can accept a short label as an argument or a whole document on standard input. That choice affects trailing newlines. A Bash variable can hold embedded newlines, and command substitution removes all the newlines at the end of its output.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">text=$(printf 'one\ntwo\n\n')
+printf '%s' &quot;$text&quot; | wc -l
+cat &gt; template &lt;&lt;'END_TEXT'
+owner=$USER
+two words
+END_TEXT
+cat template
+</code></pre>
+<p><code>wc -l</code> counts newline bytes. The captured value contains the newline between <code>one</code> and <code>two</code>, so the count is one. The <strong>here-document</strong> after <code>&lt;&lt;'END_TEXT'</code> supplies the literal lines down to its closing delimiter. Quoting that delimiter preserves the dollar sign in the template.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>How many newline bytes reach <code>wc -l</code> in <code>printf 'one\ntwo\n\n' | wc -l</code>?</p></div>
+<form class="prediction" data-answer="3" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>3</code></p><p>The pipe carries the original bytes directly. The blank line at the end contributes the third newline.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Make <code>literal.txt</code> contain the literal line <code>build=$BUILD</code>, and <code>expanded.txt</code> contain <code>build=nightly</code>. Use the same here-document body twice and change only how the delimiter is quoted. Compare the files. Then use <code>od</code> to show the newline byte at the end.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">BUILD=nightly
+cat &gt; literal.txt &lt;&lt;'END'
+build=$BUILD
+END
+cat &gt; expanded.txt &lt;&lt;END
+build=$BUILD
+END
+diff -u literal.txt expanded.txt
+od -An -tx1 expanded.txt
+</code></pre>
+<p>The final byte is hexadecimal <code>0a</code>. <code>diff</code> returns 1 because it found a difference. For a document whose exact trailing bytes matter, a file or a pipe preserves them.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Compare what happens to trailing newlines in command substitution with what happens to dollar signs in a here-document. <a href="https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html">GNU Bash manual, Command Substitution</a> · <a href="https://www.gnu.org/software/bash/manual/html_node/Redirections.html">Redirections</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0012-route-output-and-errors.html" rel="prev"><small>Previous lesson</small>Route output and errors to different places</a><a href="0014-read-pipeline-status.html" rel="next"><small>Next lesson</small>Find the stage that failed</a></nav>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predict how zsh passes words and indexes arrays | Optional zsh appendix</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<script src="../../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../../index.html#course-map">Course map</a> <a href="index.html#practice">Practice setup</a> <a href="../../reference/field-guide.html">Field guide</a> <a href="../../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow"><a href="index.html">Optional zsh appendix</a> · Lesson 02</p>
+<h1>Predict how zsh passes words and indexes arrays</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>In native zsh, an ordinary unquoted scalar variable usually supplies one argument even when it contains spaces. In default Bash, an unquoted value in the same position can split into several words. This difference matters when moving a script from one shell to the other.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-zsh">label='night shift'
+set -- $label
+printf 'native count=%d\n' &quot;$#&quot;
+set -- ${=label}
+printf 'explicit split count=%d\n' &quot;$#&quot;
+names=('first shift' '' overnight)
+printf 'first=&lt;%s&gt; last=&lt;%s&gt; length=%d\n' &quot;$names[1]&quot; &quot;$names[-1]&quot; &quot;${#names[@]}&quot;
+</code></pre>
+<p>With the default <code>SH_WORD_SPLIT</code> option off, the counts are 1 and 2. The <code>=</code> flag requests splitting using the current field separators. Native zsh indexed arrays start at 1. Index <code>-1</code> retrieves the last element. Bash indexed arrays start at 0. Double quoting scalar values remains a good way to communicate that a script expects one argument.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>For the array above, what word does <code>print -r -- "$names[3]"</code> print?</p></div>
+<form class="prediction" data-answer="overnight" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>overnight</code></p><p>The empty string occupies the second position. Zsh counts positions even when their contents have length zero.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Define <code>show_words</code> to print the argument count and one bracketed line for each argument. Pass the three-element array from the example. Compare that with <code>bash -c 'label="night shift"; set -- $label; printf "%s\n" "$#"'</code>. Identify which difference comes from scalar splitting and which comes from array indexing.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-zsh">show_words() {
+    printf 'count=%d\n' &quot;$#&quot;
+    local word
+    for word in &quot;$@&quot;; do printf '&lt;%s&gt;\n' &quot;$word&quot;; done
+}
+show_words &quot;${names[@]}&quot;
+bash -c 'label=&quot;night shift&quot;; set -- $label; printf &quot;%s\n&quot; &quot;$#&quot;'
+</code></pre>
+<p>The array call has three arguments, including a middle line <code>&lt;&gt;</code>. The Bash scalar experiment reports 2. Compare that with the zsh scalar's native count of 1. The choice of starting index changes how you ask for one element, independently of how a scalar splits.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>The parameter rules cover native subscripts and the option that changes them. The expansion rules cover <code>SH_WORD_SPLIT</code> and the <code>=</code> flag. <a href="https://zsh.sourceforge.io/Doc/Release/Parameters.html">zsh parameters</a> · <a href="https://zsh.sourceforge.io/Doc/Release/Expansion.html">zsh expansion</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="01-choose-the-shell-on-macos.html" rel="prev"><small>Previous lesson</small>Choose the interpreter from a zsh prompt</a><a href="03-use-recursive-glob-qualifiers.html" rel="next"><small>Next lesson</small>Select files with recursive globs and qualifiers</a></nav>
+</footer>
+</main>
+</body>
+</html>

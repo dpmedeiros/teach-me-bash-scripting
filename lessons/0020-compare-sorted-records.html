@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join and compare sorted records | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 20 · <a href="../index.html#unit-4">The Unix text toolbox</a></p>
+<h1>Join and compare sorted records</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>Two teams send independently ordered lists. Matching the third line in one to the third line in the other can assign the wrong owner. <code>join</code> matches a key held in both files. <code>comm</code> compares complete lines. Both expect inputs ordered consistently.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">export LC_ALL=C
+printf '%s\n' 'web Lee' 'api Val' &gt; people
+printf '%s\n' 'api 3' 'web 1' &gt; counts
+sort -k1,1 people &gt; people.sorted
+sort -k1,1 counts &gt; counts.sorted
+join people.sorted counts.sorted
+printf '%s\n' api web api | sort | uniq -c
+</code></pre>
+<p><code>-k1,1</code> sorts by the first field. With these unique, whitespace-free keys, <code>join</code> prints <code>api Val 3</code> and <code>web Lee 1</code>. <code>uniq -c</code> counts adjacent equal lines, so sorting first puts the two <code>api</code> records together. In the C locale, sorting follows byte order.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>Run <code>printf '%s\n' api web api | uniq</code>. How many output lines remain?</p></div>
+<form class="prediction" data-answer="3" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>3</code></p><p>Neither <code>api</code> is adjacent to the other, so <code>uniq</code> passes all three lines.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Yesterday's services were <code>api</code> and <code>web</code>. Today's are <code>worker</code> and <code>api</code>. Produce one list of additions and another of removals, then use <code>cmp -s</code> to determine whether the two sorted lists are byte-for-byte equal.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">export LC_ALL=C
+printf '%s\n' api web | sort -u &gt; yesterday
+printf '%s\n' worker api | sort -u &gt; today
+comm -13 yesterday today
+comm -23 yesterday today
+cmp -s yesterday today
+printf 'identical check=%s\n' &quot;$?&quot;
+</code></pre>
+<p><code>comm</code>'s columns are unique to the first file, unique to the second, and common to both. <code>-13</code> suppresses the first and third columns, leaving <code>worker</code>. <code>-23</code> leaves <code>web</code>. <code>cmp</code> reports status 1 for differing contents.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Look up repeated join keys and the ordering requirements for <code>join</code> and <code>comm</code>. <a href="https://www.gnu.org/software/coreutils/manual/html_node/join-invocation.html">GNU Coreutils, join</a> · <a href="https://www.gnu.org/software/coreutils/manual/html_node/comm-invocation.html">GNU Coreutils, comm</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0019-aggregate-with-awk.html" rel="prev"><small>Previous lesson</small>Count events by service in one pass</a><a href="0021-search-a-tree-with-find.html" rel="next"><small>Next lesson</small>Run a command on files selected by find</a></nav>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publish a validated build report | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 40 · <a href="../index.html#unit-8">Portability and independent projects</a></p>
+<h1>Publish a validated build report</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>Write a Bash tool that turns build events into a report for another program. A late malformed row must leave yesterday’s report usable. Combine input validation, aggregation and file publication, then run the independent checker against your script.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><p>Create a sample input with a real tab between the service and its outcome. The last record deliberately lacks a newline. Use your editor or <code>od</code> to inspect the bytes.</p>
+<pre><code class="language-bash">printf 'web\tfail\napi\tok\nweb\tok' &gt; 'events today'
+od -An -tc 'events today'
+</code></pre>
+<p>Run your script as <code>bash report.sh INPUT OUTPUT</code>. Input is text with exactly two tab-separated fields per record. Service names match <code>[a-z][a-z0-9_-]*</code> from start to finish in the C locale. Outcomes are exactly <code>ok</code> or <code>fail</code>. An empty input is valid. A blank row is malformed. Both file arguments may include spaces or start with a dash. Assume distinct regular file paths and an existing output directory. A new output file is allowed.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>In the sample report, what total event count should appear on the <code>web</code> row?</p></div>
+<form class="prediction" data-answer="2" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>2</code></p><p>Both outcomes count toward the total. Only the first <code>web</code> event counts as failed.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write the script before opening the worked answer. Each report row contains <code>service&lt;TAB&gt;total&lt;TAB&gt;failed</code> followed by one newline. Sort rows by service in the C locale. Omit the header. For the example, the rows are <code>api, 1, 0</code> then <code>web, 2, 1</code> with tabs in place of the commas and spaces.</p>
+<p>Success returns 0 and writes the report with zero bytes on standard output. Use status 2 for the wrong argument count and status 1 for invalid data or I/O errors. On failure, give a diagnostic on standard error and preserve any previous report. Publish only after all stages succeed. An empty input creates an empty report. Rerunning the same input produces the same bytes.</p>
+<p>Run the checker below from the course directory, using the path to your own script. You can also call the <a href="../labs/check-report.sh">checker file</a> by absolute path from another directory. It creates its fixtures in a private temporary directory.</p>
+<pre><code class="language-bash">bash labs/check-report.sh /path/to/your/report.sh
+</code></pre>
+<p>A passing checker covers the included examples. For the mastery review, demonstrate a failed output operation of your choice, explain which process owns each exit status, and identify the operation that makes the new report visible to readers.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">cat &gt; report.sh &lt;&lt;'BASH'
+if [ &quot;$#&quot; -ne 2 ]; then
+    printf 'usage: report.sh INPUT OUTPUT\n' &gt;&amp;2
+    exit 2
+fi
+export LC_ALL=C
+set -o pipefail
+input=$1
+output=$2
+case $output in
+    */*) dir=${output%/*}; dir=${dir:-/} ;;
+    *)   dir=. ;;
+esac
+tmp=$(mktemp -- &quot;$dir/.report.XXXXXXXX&quot;) || exit 1
+trap 'rm -f -- &quot;$tmp&quot;' EXIT
+trap 'exit 1' HUP INT TERM
+
+if ! awk -F '\t' '
+    NF != 2 || $1 !~ /^[a-z][a-z0-9_-]*$/ || ($2 != &quot;ok&quot; &amp;&amp; $2 != &quot;fail&quot;) {
+        printf &quot;malformed record %d\n&quot;, NR &gt; &quot;/dev/stderr&quot;
+        bad=1
+        exit 1
+    }
+    { total[$1]++; failed[$1] += ($2 == &quot;fail&quot;) }
+    END {
+        if (!bad)
+            for (s in total)
+                printf &quot;%s\t%d\t%d\n&quot;, s, total[s], failed[s]
+    }
+' &lt; &quot;$input&quot; | sort &gt; &quot;$tmp&quot;; then
+    exit 1
+fi
+mv -fT -- &quot;$tmp&quot; &quot;$output&quot; || exit 1
+BASH
+bash report.sh 'events today' result
+cat result
+</code></pre>
+<p>The input is opened by redirection, so a leading dash is harmless to awk. <code>pipefail</code> makes a failure in either pipeline stage observable. The explicit error flag stops awk's <code>END</code> action from printing running totals after a validation error. GNU <code>mv -T</code> publishes the completed file with a same-directory rename. Try an output in a nonexistent parent to test creation failure. To test a late failure, substitute a directory for the output filename and check the status from <code>mv</code>.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Follow the data across three operations. Awk reads the records, Bash receives the pipeline status, and rename publishes the completed file. <a href="https://www.gnu.org/software/gawk/manual/html_node/Records.html">GNU Awk User's Guide, Input Records</a> · <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">GNU Bash manual, Pipelines</a> · <a href="https://pubs.opengroup.org/onlinepubs/9799919799/functions/rename.html">POSIX rename</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0039-write-a-disk-space-check.html" rel="prev"><small>Previous lesson</small>Distinguish a full disk from a failed check</a><a href="../appendix/zsh/index.html"><small>Optional appendix</small>Zsh scripting on macOS</a></nav>
+</footer>
+</main>
+</body>
+</html>

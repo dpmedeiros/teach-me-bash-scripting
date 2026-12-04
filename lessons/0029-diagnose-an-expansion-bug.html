@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnose an expansion bug from a trace | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 29 · <a href="../index.html#unit-6">Engineering a command-line tool</a></p>
+<h1>Diagnose an expansion bug from a trace</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>When a command sees the wrong arguments, inspect them after the shell expands them. <code>bash -n</code> checks whether Bash can parse a file. <code>bash -x</code> traces commands as Bash executes them. A script can pass the first check and still split a filename into pieces.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">cat &gt; count.sh &lt;&lt;'BASH'
+PS4='+ line ${LINENO}: '
+count_arguments() { printf 'count=%s\n' &quot;$#&quot;; }
+file='June report.txt'
+count_arguments $file
+BASH
+bash -n count.sh
+bash -x count.sh &gt; actual 2&gt; trace
+cat actual
+tail -n 3 trace
+</code></pre>
+<p>The syntax check succeeds. The output shows <code>count=2</code>. <code>PS4</code> sets the trace prefix, and the single quotes defer line-number expansion until each trace is printed. Look for the call to <code>count_arguments</code> and compare it with the source. Traces can contain expanded values, so this exercise uses synthetic data.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>After changing the call to <code>count_arguments "$file"</code>, what count should the trace experiment report?</p></div>
+<form class="prediction" data-answer="1" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>1</code></p><p>The quoted expansion supplies one argument. The space stays inside the filename.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write a minimal failing check that expects <code>count=1</code> in <code>actual</code>. Fix the script and rerun that same check. Inspect the trace again. If ShellCheck is installed, run <code>shellcheck -s bash count.sh</code> on both versions and compare its diagnosis with the runtime evidence.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">printf 'count=1\n' &gt; expected
+cmp expected actual
+sed 's/^count_arguments \$file$/count_arguments &quot;$file&quot;/' count.sh &gt; fixed.sh
+bash -n fixed.sh &amp;&amp; bash -x fixed.sh &gt; actual 2&gt; trace
+cmp expected actual
+tail -n 3 trace
+</code></pre>
+<p>The first comparison differs and the second succeeds. An optional static analyzer can identify the suspicious source line. The fixture demonstrates the actual user-visible consequence on this input.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Check which options parse and trace a script, then compare the runtime evidence with ShellCheck's source diagnostics. <a href="https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html">GNU Bash manual, The Set Builtin</a> · <a href="https://www.shellcheck.net/">ShellCheck</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0028-decide-where-state-lives.html" rel="prev"><small>Previous lesson</small>Decide which shell owns a change</a><a href="0030-test-a-command-as-a-caller.html" rel="next"><small>Next lesson</small>Test output, diagnostics, and status separately</a></nav>
+</footer>
+</main>
+</body>
+</html>

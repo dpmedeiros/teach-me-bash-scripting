@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep two writers from racing | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 34 · <a href="../index.html#unit-7">Processes and scheduled jobs</a></p>
+<h1>Keep two writers from racing</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>Two processes can both read a counter before either writes the next value. Atomic file replacement keeps a reader from seeing a partial file. A <strong>lock</strong> coordinates cooperating writers across the entire read, modify, and write sequence.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><p>On a Linux system with util-linux <code>flock</code>, use a persistent lock file in your practice directory. <code>command -v flock</code> shows whether it is installed.</p>
+<pre><code class="language-bash">(
+    flock -n 9 || exit 1
+    flock -n -E 75 counter.lock true
+    printf 'competitor=%s\n' &quot;$?&quot;
+) 9&gt;&gt;counter.lock
+flock -n -E 75 counter.lock true
+printf 'after release=%s\n' &quot;$?&quot;
+</code></pre>
+<p>The group opens <code>counter.lock</code> on descriptor 9. The first <code>flock</code> acquires an exclusive lock on that open file description. The next command opens the file separately and tries to acquire its own lock. <code>-n</code> makes it return immediately on contention and <code>-E 75</code> selects the conflict status. When the group exits and its descriptor closes, the next invocation can acquire the lock.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>What status does the competing invocation print while the initial lock is held?</p></div>
+<form class="prediction" data-answer="75" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>75</code></p><p>Both invocations cooperate on the same lock file. The second requests a nonblocking lock and reports its configured conflict code.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write <code>bump.sh</code> to increment a local counter under a blocking lock. Initialize the counter to zero, run two copies in the background, and wait for each. Require a final value of two. Keep the lock file at a stable pathname across runs.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">cat &gt; bump.sh &lt;&lt;'BASH'
+exec 9&gt;&gt;counter.lock || exit 1
+flock 9 || exit 1
+IFS= read -r count &lt; counter || exit 1
+printf '%s\n' &quot;$((count + 1))&quot; &gt; counter
+BASH
+printf '0\n' &gt; counter
+bash bump.sh &amp; first=$!
+bash bump.sh &amp; second=$!
+wait &quot;$first&quot; &amp;&amp; wait &quot;$second&quot; &amp;&amp; cat counter
+</code></pre>
+<p>This exercise assumes a valid counter on a local filesystem and cooperating writers. For readers that also need complete files, publish the new value by same-directory rename while holding the separate lock. On a machine without <code>flock</code>, atomic <code>mkdir lockdir</code> can implement try-locking, but owner death leaves a directory that needs recovery.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read how a lock attaches to an open file description and how the command reports contention. <a href="https://man7.org/linux/man-pages/man1/flock.1.html">util-linux flock manual</a> · <a href="https://man7.org/linux/man-pages/man2/flock.2.html">Linux flock system call</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0033-bound-parallel-work.html" rel="prev"><small>Previous lesson</small>Run independent jobs in bounded batches</a><a href="0035-rehearse-a-scheduled-job.html" rel="next"><small>Next lesson</small>Rehearse a scheduled job with an empty environment</a></nav>
+</footer>
+</main>
+</body>
+</html>

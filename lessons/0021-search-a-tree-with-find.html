@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run a command on files selected by find | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 21 · <a href="../index.html#unit-5">Reliable file operations</a></p>
+<h1>Run a command on files selected by find</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>Use <code>find</code> when the decision depends on a whole directory tree. Give it a starting directory and an expression. Paths that satisfy its tests flow into an action such as <code>-print</code> or <code>-exec</code>.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">mkdir -p tree/sub
+printf 'one\n' &gt; 'tree/test one.log'
+printf 'two\nthree\n' &gt; tree/sub/test.log
+printf 'skip\n' &gt; tree/sub/notes
+find tree -type f -name '*.log' -exec wc -l {} +
+</code></pre>
+<p>Quote <code>'*.log'</code> so <code>find</code> receives the pattern and can apply it at every depth. <code>-type f</code> selects regular files. <code>-exec ... {} +</code> places one or more selected paths directly into each <code>wc</code> argument list. A filename containing a space travels intact. Traversal order can vary.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>How many files match <code>find tree -type f -name '*.log'</code> in this fixture?</p></div>
+<form class="prediction" data-answer="2" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>2</code></p><p>The test accepts the top-level log and the log in <code>sub</code>. It rejects the file named <code>notes</code>.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Extend the fixture with <code>tree/sub/extra.txt</code>, a directory called <code>tree/folder.log</code>, and <code>tree/cache/ignored.log</code>. Print ordinary <code>.txt</code> and <code>.log</code> files while skipping the entire <code>cache</code> directory. Count the three selected fixture files. Explain where the parentheses belong.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">mkdir -p tree/folder.log tree/cache
+touch tree/sub/extra.txt tree/cache/ignored.log
+find tree -path 'tree/cache' -prune -o \
+    -type f \( -name '*.txt' -o -name '*.log' \) -print
+</code></pre>
+<p><code>-prune</code> skips descending into the matched directory. <code>-o</code> means OR, and adjacent tests imply AND. Grouping both name tests makes the file-type test apply to both. A literal backslash before each parenthesis passes it through Bash to <code>find</code>.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read how <code>find</code> combines predicates and actions, and how the <code>+</code> form of <code>-exec</code> assembles batches. <a href="https://www.gnu.org/software/findutils/manual/find.html">GNU Findutils, Finding Files</a> · <a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/find.html">POSIX find</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0020-compare-sorted-records.html" rel="prev"><small>Previous lesson</small>Join and compare sorted records</a><a href="0022-carry-filenames-through-pipes.html" rel="next"><small>Next lesson</small>Carry arbitrary filenames through a pipe</a></nav>
+</footer>
+</main>
+</body>
+</html>

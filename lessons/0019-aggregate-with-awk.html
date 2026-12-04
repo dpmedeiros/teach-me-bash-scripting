@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count events by service in one pass | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 19 · <a href="../index.html#unit-4">The Unix text toolbox</a></p>
+<h1>Count events by service in one pass</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>When input has fields and you need totals per key, <code>awk</code> can keep the counts as it reads. An <strong>associative array</strong> stores a value under a key such as <code>api</code>. A previously unused count starts at zero in an arithmetic expression.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">printf 'api\tok\nworker\tfail\napi\tfail\n' &gt; events
+awk -F '\t' '
+    { total[$1]++ }
+    $2 == &quot;fail&quot; { failed[$1]++ }
+    END {
+        for (service in total)
+            printf &quot;%s\t%d\t%d\n&quot;, service, total[service], failed[service]
+    }
+' events | LC_ALL=C sort
+</code></pre>
+<p><code>-F</code> selects the input field separator. Inside the single-quoted awk program, <code>$1</code> and <code>$2</code> name fields of the current input record. The <code>END</code> block runs after reading input. Array traversal order is unspecified, so <code>sort</code> establishes the report order. You should get <code>api</code> with two events and one failure, then <code>worker</code> with one event and one failure.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>After adding one more <code>worker</code> event with status <code>ok</code>, what is the worker's failure count?</p></div>
+<form class="prediction" data-answer="1" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>1</code></p><p>The unconditional action increments the total. The action guarded by <code>$2 == "fail"</code> skips the new record.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Print the record number of the first malformed row. A valid row has exactly two fields and its status is <code>ok</code> or <code>fail</code>. Add <code>api&lt;TAB&gt;unknown</code> as row four, using <code>printf</code> to supply a real tab. Return 1 at the first malformed row and return 0 for a clean file.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">printf 'api\tunknown\n' &gt;&gt; events
+awk -F '\t' '
+    NF != 2 || ($2 != &quot;ok&quot; &amp;&amp; $2 != &quot;fail&quot;) {
+        print NR
+        exit 1
+    }
+' events
+printf 'status=%s\n' &quot;$?&quot;
+</code></pre>
+<p>For this exercise the record number is the requested output, so it goes to standard output. The result is <code>4</code> followed by <code>status=1</code>. <code>NF</code> counts fields and <code>NR</code> counts records. A production program might send the same location to standard error as a diagnostic.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Use the POSIX definition for portable fields and array operations. The GNU manual has more examples of associative lookups. <a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html">POSIX awk</a> · <a href="https://www.gnu.org/software/gawk/manual/html_node/Arrays.html">GNU Awk User’s Guide, Arrays</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0018-edit-a-stream-with-sed.html" rel="prev"><small>Previous lesson</small>Rewrite selected lines with sed</a><a href="0020-compare-sorted-records.html" rel="next"><small>Next lesson</small>Join and compare sorted records</a></nav>
+</footer>
+</main>
+</body>
+</html>

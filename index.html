@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course index | Bash scripting on Linux</title>
+<link rel="stylesheet" href="assets/course.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="index.html#course-map">Course map</a> <a href="index.html#practice">Practice setup</a> <a href="reference/field-guide.html">Field guide</a> <a href="reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="hero">
+<p class="eyebrow">40 lessons · 8 units</p><h1>Bash scripting on Linux</h1>
+<p class="lede">Build scripts you can trust with real files, from a one-line build label to a report that preserves
+the previous result when a job fails. Work in Bash and learn which commands travel to other POSIX shells.</p>
+<div class="hero-actions">
+<a class="button" href="lessons/0001-write-your-first-script.html">Start lesson 1</a>
+<a href="#course-map">Browse all lessons</a><a href="#projects">Try an independent project</a>
+</div></header>
+<section id="practice" class="index-section practice-guide" aria-labelledby="practice-heading">
+<div><h2 id="practice-heading">Set up your practice directory</h2>
+<p>Start each lesson in a fresh Bash session and an empty directory. This keeps files, variables and shell options
+from one exercise from changing what you see in the next lesson. Copy any scripts you want to keep out of the
+temporary directory. When you finish the lesson, type <code>exit</code> to return to your usual shell.</p></div>
+<div><p>In your terminal, start Bash.</p>
+<pre><code>bash --noprofile --norc</code></pre>
+<p>At the new Bash prompt, create and enter a temporary directory.</p>
+<pre><code>scratch=$(mktemp -d) &amp;&amp; cd -- "$scratch"</code></pre>
+<p>Use <code>pwd</code> to see where you’ll run this lesson’s commands.</p></div>
+</section>
+<section class="index-section" id="course-map" aria-labelledby="map-heading">
+<h2 id="map-heading">Course map</h2><p>Predict an output before you run the example.
+Write the exercise from scratch, then compare your result with the worked answer.</p>
+<div class="unit-grid"><section class="unit" id="unit-1" aria-labelledby="unit-title-1">
+<p class="eyebrow">Unit 01</p><h3 id="unit-title-1">The shell and its commands</h3>
+<ol start="1"><li><a href="lessons/0001-write-your-first-script.html">Write a script that labels a build</a></li>
+<li><a href="lessons/0002-see-the-argument-list.html">See the arguments a command receives</a></li>
+<li><a href="lessons/0003-choose-the-interpreter.html">Choose which shell runs a file</a></li>
+<li><a href="lessons/0004-pass-settings-to-a-child.html">Pass a setting to a child process</a></li>
+<li><a href="lessons/0005-make-a-decision-from-status.html">Make a decision from an exit status</a></li></ol></section>
+<section class="unit" id="unit-2" aria-labelledby="unit-title-2">
+<p class="eyebrow">Unit 02</p><h3 id="unit-title-2">Writing reusable scripts</h3>
+<ol start="6"><li><a href="lessons/0006-dispatch-with-case.html">Give a script two subcommands</a></li>
+<li><a href="lessons/0007-derive-names-and-defaults.html">Derive an output name from a path</a></li>
+<li><a href="lessons/0008-build-an-argument-array.html">Assemble a command one argument at a time</a></li>
+<li><a href="lessons/0009-count-with-validated-integers.html">Count values with a loop</a></li>
+<li><a href="lessons/0010-design-a-function.html">Give a shell function a usable result</a></li></ol></section>
+<section class="unit" id="unit-3" aria-labelledby="unit-title-3">
+<p class="eyebrow">Unit 03</p><h3 id="unit-title-3">Files, streams, and pipelines</h3>
+<ol start="11"><li><a href="lessons/0011-select-paths-with-globs.html">Select the files a script should touch</a></li>
+<li><a href="lessons/0012-route-output-and-errors.html">Route output and errors to different places</a></li>
+<li><a href="lessons/0013-choose-how-to-supply-text.html">Keep the right newlines when passing text</a></li>
+<li><a href="lessons/0014-read-pipeline-status.html">Find the stage that failed</a></li>
+<li><a href="lessons/0015-read-lines-without-losing-data.html">Read the last line even when its newline is missing</a></li></ol></section>
+<section class="unit" id="unit-4" aria-labelledby="unit-title-4">
+<p class="eyebrow">Unit 04</p><h3 id="unit-title-4">The Unix text toolbox</h3>
+<ol start="16"><li><a href="lessons/0016-project-columns-from-text.html">Extract one column and inspect the result</a></li>
+<li><a href="lessons/0017-match-lines-with-grep.html">Choose literal or pattern matching in grep</a></li>
+<li><a href="lessons/0018-edit-a-stream-with-sed.html">Rewrite selected lines with sed</a></li>
+<li><a href="lessons/0019-aggregate-with-awk.html">Count events by service in one pass</a></li>
+<li><a href="lessons/0020-compare-sorted-records.html">Join and compare sorted records</a></li></ol></section>
+<section class="unit" id="unit-5" aria-labelledby="unit-title-5">
+<p class="eyebrow">Unit 05</p><h3 id="unit-title-5">Reliable file operations</h3>
+<ol start="21"><li><a href="lessons/0021-search-a-tree-with-find.html">Run a command on files selected by find</a></li>
+<li><a href="lessons/0022-carry-filenames-through-pipes.html">Carry arbitrary filenames through a pipe</a></li>
+<li><a href="lessons/0023-inspect-links-and-permissions.html">Work out which names refer to the same file</a></li>
+<li><a href="lessons/0024-publish-a-file-atomically.html">Preserve yesterday&#x27;s report when today&#x27;s writer fails</a></li>
+<li><a href="lessons/0025-check-an-archive-by-restoring-it.html">Verify an archive by restoring it</a></li></ol></section>
+<section class="unit" id="unit-6" aria-labelledby="unit-title-6">
+<p class="eyebrow">Unit 06</p><h3 id="unit-title-6">Engineering a command-line tool</h3>
+<ol start="26"><li><a href="lessons/0026-parse-command-line-options.html">Parse options without losing filenames</a></li>
+<li><a href="lessons/0027-handle-failure-explicitly.html">Preserve failures across functions</a></li>
+<li><a href="lessons/0028-decide-where-state-lives.html">Decide which shell owns a change</a></li>
+<li><a href="lessons/0029-diagnose-an-expansion-bug.html">Diagnose an expansion bug from a trace</a></li>
+<li><a href="lessons/0030-test-a-command-as-a-caller.html">Test output, diagnostics, and status separately</a></li></ol></section>
+<section class="unit" id="unit-7" aria-labelledby="unit-title-7">
+<p class="eyebrow">Unit 07</p><h3 id="unit-title-7">Processes and scheduled jobs</h3>
+<ol start="31"><li><a href="lessons/0031-wait-for-a-child.html">Wait for the process you started</a></li>
+<li><a href="lessons/0032-clean-up-after-a-signal.html">Clean up after a controlled interruption</a></li>
+<li><a href="lessons/0033-bound-parallel-work.html">Run independent jobs in bounded batches</a></li>
+<li><a href="lessons/0034-lock-a-shared-update.html">Keep two writers from racing</a></li>
+<li><a href="lessons/0035-rehearse-a-scheduled-job.html">Rehearse a scheduled job with an empty environment</a></li></ol></section>
+<section class="unit" id="unit-8" aria-labelledby="unit-title-8">
+<p class="eyebrow">Unit 08</p><h3 id="unit-title-8">Portability and independent projects</h3>
+<ol start="36"><li><a href="lessons/0036-port-a-script-to-sh.html">Port an argument loop to POSIX sh</a></li>
+<li><a href="lessons/0037-measure-a-streaming-pipeline.html">Measure the cost of starting a process per line</a></li>
+<li><a href="lessons/0038-package-a-release-tree.html">Package a release tree</a></li>
+<li><a href="lessons/0039-write-a-disk-space-check.html">Distinguish a full disk from a failed check</a></li>
+<li><a href="lessons/0040-publish-a-validated-report.html">Publish a validated build report</a></li></ol></section></div>
+</section>
+<section class="index-section" id="projects" aria-labelledby="project-heading">
+<h2 id="project-heading">Independent projects</h2>
+<p>If you already write scripts, start with a project and leave its worked answer closed.
+Use a failing case to find the lesson you need. The final project includes a checker you can run against your own script.</p>
+<ol start="38"><li><a href="lessons/0038-package-a-release-tree.html">Package a release tree</a></li>
+<li><a href="lessons/0039-write-a-disk-space-check.html">Distinguish a full disk from a failed check</a></li>
+<li><a href="lessons/0040-publish-a-validated-report.html">Publish a validated build report</a></li></ol></section>
+<section class="index-section" aria-labelledby="zsh-heading"><h2 id="zsh-heading">Optional zsh appendix</h2>
+<p>On a Mac, use the eight <a href="appendix/zsh/index.html">zsh scripting lessons</a> to practice with the
+shell in Terminal and the command-line tools supplied with macOS.</p></section>
+<section class="index-section" aria-labelledby="reference-heading"><h2 id="reference-heading">Keep beside your terminal</h2>
+<p>The field guide covers shell syntax and failure handling. The Linux toolbox helps you pick a utility for a job and
+check which options your system supports.</p>
+<div class="inline-links"><a href="reference/field-guide.html">Bash field guide</a>
+<a href="reference/toolbox.html">Linux toolbox</a></div>
+</section>
+</main>
+</body>
+</html>

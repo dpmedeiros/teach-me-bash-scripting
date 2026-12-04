@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Package a release tree | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 38 · <a href="../index.html#unit-8">Portability and independent projects</a></p>
+<h1>Package a release tree</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>Build <code>package.sh SOURCE</code> to publish <code>bundle.tar.gz</code> in the current directory. Include every regular <code>.sh</code> and <code>.txt</code> file below <code>SOURCE</code>, preserving relative paths and names containing spaces, newlines or a leading dash. Publish a new archive only if discovery, ordering and archiving all succeed. Assume the caller's directory is outside the source tree.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><p>Create the project fixture. Keep the script in your practice directory and the release inputs under <code>src</code>. One of the selected files lives in a directory whose name starts with a dot.</p>
+<pre><code class="language-bash">mkdir -p src/.private src/docs
+printf 'run me\n' &gt; src/-run.sh
+printf 'first draft\n' &gt; $'src/docs/two\nlines.txt'
+printf 'review\n' &gt; 'src/.private/review notes.txt'
+printf 'omit\n' &gt; src/build.log
+find src -type f \( -name '*.sh' -o -name '*.txt' \) -exec wc -c {} +
+</code></pre>
+<p>Before you write the program, note the three selected files and the one excluded file. The archive must be usable with a fresh extraction directory. Empty directories need no archive entries.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>How many regular files should a successful restore create from this fixture?</p></div>
+<form class="prediction" data-answer="3" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>3</code></p><p><code>find</code> descends into the dot directory. It selects both text files and the shell script. The log file fails the name test.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write the packaging script from scratch. Arrange for a producer failure to fail the whole job, then test a missing source after publishing a good archive. Require the previous archive to survive byte-for-byte. Extract into a fresh directory and compare every selected file with its original. For review, explain how each filename is delimited from discovery through archiving.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">cat &gt; package.sh &lt;&lt;'BASH'
+if [ &quot;$#&quot; -ne 1 ] || [ -z &quot;$1&quot; ]; then printf 'usage: package.sh SOURCE\n' &gt;&amp;2; exit 2; fi
+case $1 in
+    /*) source_dir=$1 ;;
+    *)  source_dir=./$1 ;;
+esac
+set -o pipefail
+tmp=$(mktemp -- &quot;$PWD/.bundle.XXXXXXXX&quot;) || exit 1
+trap 'rm -f -- &quot;$tmp&quot;' EXIT
+if (
+    cd -- &quot;$source_dir&quot; || exit 1
+    find . -type f \( -name '*.sh' -o -name '*.txt' \) -print0 |
+        LC_ALL=C sort -z |
+        tar -czf &quot;$tmp&quot; --null --no-recursion -T -
+); then
+    mv -fT -- &quot;$tmp&quot; bundle.tar.gz || exit 1
+else
+    exit 1
+fi
+BASH
+bash package.sh src
+mkdir restore
+tar -xzf bundle.tar.gz -C restore
+cmp src/-run.sh restore/-run.sh
+cmp $'src/docs/two\nlines.txt' $'restore/docs/two\nlines.txt'
+cmp 'src/.private/review notes.txt' 'restore/.private/review notes.txt'
+test ! -e restore/build.log
+cp bundle.tar.gz accepted.tar.gz
+bash package.sh missing
+printf 'invalid source=%s\n' &quot;$?&quot;
+cmp accepted.tar.gz bundle.tar.gz
+</code></pre>
+<p>The <code>./</code> prefix anchors a relative source in the caller's directory. It bypasses <code>CDPATH</code>, Bash's directory search list, and lets you package a directory literally named <code>-</code>. Changing into the source makes every archive entry relative to that root.</p>
+<p>NUL separates each path for <code>find -print0</code>, GNU <code>sort -z</code>, and GNU tar's <code>--null -T -</code>. Sorting fixes member order. Timestamps, ownership and other metadata would also need a policy for byte-for-byte reproducible release archives.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read how <code>find</code> emits each path and how tar interprets a list of NUL-terminated members. <a href="https://www.gnu.org/software/tar/manual/html_node/nul.html">GNU tar manual, NUL-terminated file lists</a> · <a href="https://www.gnu.org/software/findutils/manual/find.html#Safe-File-Name-Handling">GNU Findutils, Safe File Name Handling</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0037-measure-a-streaming-pipeline.html" rel="prev"><small>Previous lesson</small>Measure the cost of starting a process per line</a><a href="0039-write-a-disk-space-check.html" rel="next"><small>Next lesson</small>Distinguish a full disk from a failed check</a></nav>
+</footer>
+</main>
+</body>
+</html>

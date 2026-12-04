@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preserve failures across functions | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 27 · <a href="../index.html#unit-6">Engineering a command-line tool</a></p>
+<h1>Preserve failures across functions</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A helper that performs two commands can accidentally hide the first one's failure by succeeding at the second. Bash's <code>set -e</code>, also called <code>errexit</code>, has exceptions that depend on the calling context. A function called as the test of <code>if</code> is one such context.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">cat &gt; surprise.sh &lt;&lt;'BASH'
+set -e
+copy_input() {
+    cp -- missing copy
+    printf 'copy complete\n'
+}
+if copy_input; then
+    printf 'caller accepted the copy\n'
+fi
+BASH
+bash surprise.sh
+printf 'script status=%s\n' &quot;$?&quot;
+</code></pre>
+<p>The <code>cp</code> diagnostic appears, yet the function reaches <code>printf</code> and returns its successful status. The script reports success. A caller checking the function's result can rely on it only if the function makes each prerequisite explicit.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>What status does <code>surprise.sh</code> return for the fixture above?</p></div>
+<form class="prediction" data-answer="0" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>0</code></p><p>Both <code>printf</code> calls succeed. Bash suppresses <code>errexit</code> within this function invocation because its status controls an <code>if</code>.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Rewrite <code>copy_input</code> to accept an input path. Preserve <code>cp</code>'s status and print <code>copy complete</code> only on success. Make the top-level script return a failure when the copy fails. Then test <code>set -u</code> in a fresh subshell using <code>"${optional-}"</code> to read an optional variable.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">cat &gt; checked.sh &lt;&lt;'BASH'
+copy_input() {
+    cp -- &quot;$1&quot; copy || return &quot;$?&quot;
+    printf 'copy complete\n'
+}
+if [ &quot;$#&quot; -ne 1 ]; then
+    printf 'usage: checked.sh INPUT\n' &gt;&amp;2
+    exit 2
+fi
+copy_input &quot;$1&quot;
+BASH
+bash checked.sh missing
+printf 'failed=%s\n' &quot;$?&quot;
+printf 'data\n' &gt; source
+bash checked.sh source
+(unset optional; set -u; printf '&lt;%s&gt;\n' &quot;${optional-}&quot;)
+</code></pre>
+<p>The failing call produces a <code>cp</code> diagnostic and returns nonzero. Its successful counterpart prints the completion message. <code>set -u</code> checks expansion of unset variables. Testing the argument count before accessing <code>$1</code> also works under that option.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read the exact exceptions to <code>errexit</code>, including functions used in a conditional, and the treatment of unset variables. <a href="https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html">GNU Bash manual, The Set Builtin</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0026-parse-command-line-options.html" rel="prev"><small>Previous lesson</small>Parse options without losing filenames</a><a href="0028-decide-where-state-lives.html" rel="next"><small>Next lesson</small>Decide which shell owns a change</a></nav>
+</footer>
+</main>
+</body>
+</html>

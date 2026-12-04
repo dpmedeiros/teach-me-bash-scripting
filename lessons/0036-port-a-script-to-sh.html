@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port an argument loop to POSIX sh | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 36 · <a href="../index.html#unit-8">Portability and independent projects</a></p>
+<h1>Port an argument loop to POSIX sh</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>POSIX specifies the shell language and utilities a conforming environment supplies. Linux distributions can choose different implementations for <code>/bin/sh</code>. When a script promises to run under <code>sh</code>, test its behavior using the shells you intend to support.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">cat &gt; labels.sh &lt;&lt;'SH'
+#!/bin/sh
+for label do
+    case $label in
+        '') printf 'empty label\n' &gt;&amp;2; exit 2 ;;
+        *)  printf '&lt;%s&gt;\n' &quot;$label&quot; ;;
+    esac
+done
+SH
+sh labels.sh 'two words' '*.log'
+bash labels.sh 'two words' '*.log'
+command -v dash
+</code></pre>
+<p>The POSIX <code>for label do</code> loop visits each positional argument, like <code>for label in "$@"; do</code>. This program uses <code>case</code> instead of Bash's <code>[[ ]]</code> and consumes arguments directly without constructing an indexed array. <code>sh</code> and Bash should both print two intact labels. Some systems implement <code>sh</code> with Bash itself, so these two invocations may exercise the same implementation.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>What exit status should <code>sh labels.sh 'ready' ''</code> return?</p></div>
+<form class="prediction" data-answer="2" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>2</code></p><p>The script prints the first label, writes a diagnostic for the second and returns 2. Porting includes preserving that partial-output behavior if callers already depend on it.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Port this Bash-specific decision to POSIX shell syntax: <code>[[ $name == *.txt ]]</code>. Accept exactly one path, print <code>text</code> or <code>other</code>, and return 2 for a bad argument count. Test a name with spaces, a name with a literal asterisk, and no arguments. Run under <code>sh</code> and, if available, <code>dash</code> or BusyBox <code>ash</code>.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">cat &gt; kind.sh &lt;&lt;'SH'
+#!/bin/sh
+if [ &quot;$#&quot; -ne 1 ]; then
+    printf 'usage: kind.sh PATH\n' &gt;&amp;2
+    exit 2
+fi
+case $1 in
+    *.txt) printf 'text\n' ;;
+    *)     printf 'other\n' ;;
+esac
+SH
+sh kind.sh 'two words.txt'
+sh kind.sh 'literal*'
+sh kind.sh
+printf 'missing=%s\n' &quot;$?&quot;
+</code></pre>
+<p>Expect <code>text</code>, <code>other</code>, and a usage diagnostic with status 2. <code>dash kind.sh ...</code> and <code>busybox ash kind.sh ...</code> are independent checks where installed. <code>bash --posix</code> is useful for exploring Bash's compatibility mode. A successful run in one shell verifies that run. The POSIX specification tells you which language features you can promise across implementations.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Use the shell standard to check a portability promise, and the Bash manual to see which behaviors its POSIX mode changes. <a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html">POSIX Shell Command Language</a> · <a href="https://www.gnu.org/software/bash/manual/html_node/Bash-POSIX-Mode.html">GNU Bash manual, Bash POSIX Mode</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0035-rehearse-a-scheduled-job.html" rel="prev"><small>Previous lesson</small>Rehearse a scheduled job with an empty environment</a><a href="0037-measure-a-streaming-pipeline.html" rel="next"><small>Next lesson</small>Measure the cost of starting a process per line</a></nav>
+</footer>
+</main>
+</body>
+</html>

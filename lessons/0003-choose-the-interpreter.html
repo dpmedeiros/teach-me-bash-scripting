@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose which shell runs a file | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 03 · <a href="../index.html#unit-1">The shell and its commands</a></p>
+<h1>Choose which shell runs a file</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A script that uses Bash syntax needs a Bash interpreter. On Linux, the first line of an executable script can name that interpreter. This line is called a <strong>shebang</strong>. The filename extension has no part in that decision.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">cat &gt; who-runs-me &lt;&lt;'BASH'
+#!/usr/bin/env bash
+printf 'Bash %s\n' &quot;$BASH_VERSION&quot;
+BASH
+bash who-runs-me
+chmod u+x who-runs-me
+./who-runs-me
+type -a printf
+command -v bash
+</code></pre>
+<p>Both runs should print the same Bash version in a typical terminal. The first run names the interpreter directly. In the second, <code>./</code> supplies the path and <code>chmod u+x</code> has given the owner permission to execute the file. The shebang asks <code>env</code> to find <code>bash</code> in <code>PATH</code>, the ordered list of directories searched for commands. <code>type -a</code> also shows shell <strong>builtins</strong>, commands implemented inside Bash. Use <code>help printf</code> for Bash's implementation.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>Suppose you change the shebang to <code>#!/bin/false</code>. Which launch still prints the Bash version? Enter <code>direct</code> for <code>./who-runs-me</code> or <code>bash</code> for <code>bash who-runs-me</code>.</p></div>
+<form class="prediction" data-answer="bash" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>bash</code></p><p>Naming Bash explicitly asks it to read the file. Direct execution asks Linux to start the interpreter from the shebang, which in this experiment exits immediately.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Remove the owner's execute permission from your own <code>who-runs-me</code>. Predict which of the two invocation forms still works, try both, then restore the mode. Use <code>command -v sh</code> to locate the system shell and <code>type -a cd</code> to discover who implements directory changes.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">chmod u-x who-runs-me
+./who-runs-me
+bash who-runs-me
+chmod u+x who-runs-me
+command -v sh
+type -a cd
+</code></pre>
+<p>With ordinary user permissions on the newly created file, direct execution reports permission denied. Bash can still read the file. A builtin <code>cd</code> can change the current shell's working directory. A separate child process can change only its own.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read the interpreter-selection rule for scripts and the search order for commands typed at a Bash prompt. <a href="https://www.gnu.org/software/bash/manual/html_node/Shell-Scripts.html">GNU Bash manual, Shell Scripts</a> · <a href="https://www.gnu.org/software/bash/manual/html_node/Command-Search-and-Execution.html">Command Search and Execution</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0002-see-the-argument-list.html" rel="prev"><small>Previous lesson</small>See the arguments a command receives</a><a href="0004-pass-settings-to-a-child.html" rel="next"><small>Next lesson</small>Pass a setting to a child process</a></nav>
+</footer>
+</main>
+</body>
+</html>

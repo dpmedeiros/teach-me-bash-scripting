@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Give a working tree a name | Optional zsh appendix</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<script src="../../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../../index.html#course-map">Course map</a> <a href="index.html#practice">Practice setup</a> <a href="../../reference/field-guide.html">Field guide</a> <a href="../../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow"><a href="index.html">Optional zsh appendix</a> · Lesson 05</p>
+<h1>Give a working tree a name</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>In zsh, a <strong>named directory</strong> gives an absolute path a short name such as <code>~labroot</code>. A directory stack remembers where you have been. Use the name to reach a project from anywhere and the stack to return to the exact directory you left.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-zsh">start_dir=$PWD
+mkdir -p 'work tree/src' 'work tree/docs'
+hash -d labroot=&quot;$start_dir/work tree&quot;
+setopt pushd_silent
+cd ~labroot/src
+pushd ~labroot/docs
+printf 'working in %s\n' &quot;${PWD:t}&quot;
+dirs -v
+popd
+printf 'returned to %s\n' &quot;${PWD:t}&quot;
+</code></pre>
+<p><code>hash -d</code> registers the name in this shell. Tilde expansion resolves <code>~labroot/docs</code> to the path containing a space. <code>pushd</code> switches directory and saves the old one. <code>dirs -v</code> shows the current directory at position 0. <code>popd</code> returns to <code>src</code>. The <code>pushd_silent</code> option suppresses the automatic stack listing so you can inspect it when you choose.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>Immediately after <code>pushd ~labroot/docs</code>, which directory is at stack position 0? Enter its final component.</p></div>
+<form class="prediction" data-answer="docs" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>docs</code></p><p>The active directory is always the top of the stack. The previous working directory, <code>src</code>, is one position below it.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Create a directory named <code>release notes</code> under the named root. Starting in <code>src</code>, visit <code>release notes</code>, then <code>docs</code> using <code>pushd</code>. Predict the two directory names you will see after two successive <code>popd</code> calls. Run them and print the final path component each time.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-zsh">mkdir -p ~labroot/'release notes'
+pushd ~labroot/'release notes'
+pushd ~labroot/docs
+popd
+printf '%s\n' &quot;${PWD:t}&quot;
+popd
+printf '%s\n' &quot;${PWD:t}&quot;
+</code></pre>
+<p>The two lines are <code>release notes</code> and <code>src</code>. Leaving <code>~labroot</code> unquoted allows tilde expansion. Quoting the following component keeps its space. The named directory and the stack entries belong to this zsh session.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Look up <code>hash -d</code>, <code>dirs</code>, <code>pushd</code> and <code>popd</code> in the builtin reference. The expansion manual describes named directories. <a href="https://zsh.sourceforge.io/Doc/Release/Shell-Builtin-Commands.html">zsh builtins</a> · <a href="https://zsh.sourceforge.io/Doc/Release/Expansion.html">zsh expansion</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="04-transform-paths-and-lists.html" rel="prev"><small>Previous lesson</small>Transform a path or a list inside zsh</a><a href="06-complete-a-command-with-tab.html" rel="next"><small>Next lesson</small>Teach Tab which arguments your command accepts</a></nav>
+</footer>
+</main>
+</body>
+</html>

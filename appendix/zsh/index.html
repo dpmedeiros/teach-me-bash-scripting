@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optional zsh appendix for Mac users | Optional zsh appendix</title>
+<link rel="stylesheet" href="../../assets/course.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../../index.html#course-map">Course map</a> <a href="index.html#practice">Practice setup</a> <a href="../../reference/field-guide.html">Field guide</a> <a href="../../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<article class="reference"><header class="page-title">
+<p class="eyebrow">Optional appendix · 8 lessons</p><h1>Optional zsh appendix for Mac users</h1></header>
+<div class="rich"><p>Start here if your Terminal opens zsh and you want to use its own scripting and interactive features. The eight labs use native zsh and the utilities shipped with macOS for their exercises. They also run on Linux with zsh installed. You can take them after the Bash course or go straight to a feature you want to use.</p>
+<h2 id="practice">Set up a zsh practice directory</h2>
+<p>In Terminal, start a new interactive zsh for the lab. <code>-f</code> skips the usual user startup files, so your aliases and plugins won’t change the examples. A system-wide <code>zshenv</code> may still run.</p>
+<pre><code class="language-sh">zsh -f
+</code></pre>
+<p>At the new prompt, create and enter a disposable directory. The trailing <code>X</code> characters in the <code>mktemp</code> template leave room for a unique name on both macOS and GNU/Linux. <a href="https://github.com/apple-oss-distributions/shell_cmds/blob/main/mktemp/mktemp.1">Apple’s mktemp manual</a></p>
+<pre><code class="language-zsh">scratch=$(mktemp -d &quot;${TMPDIR:-/tmp}/zsh-course.XXXXXXXX&quot;) &amp;&amp; cd -- &quot;$scratch&quot;
+</code></pre>
+<p>Run one lab there. Save any scripts you want to keep, then type <code>exit</code> to return to your usual shell. Start a new session and directory for the next lab. The completion exercise uses the terminal's Tab key. It does not require changing your login shell or installing a plugin.</p>
+<h2 id="three-things-to-check-on-a-mac">Three things to check on a Mac</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which shell opened this window?</td>
+<td>macOS uses zsh as the default login shell. Terminal settings and the account can select another. <code>printf '%s\n' "${ZSH_VERSION-}"</code> reports a version inside zsh. <code>$SHELL</code> can still name the login shell after you start a different interpreter.</td>
+</tr>
+<tr>
+<td>Which shell will read this script?</td>
+<td><code>bash script</code> and <code>zsh script</code> explicitly select different interpreters. For an executable launched as <code>./script</code>, its shebang selects the interpreter. Inspect <code>/bin/bash --version</code> and <code>/bin/zsh --version</code> on the Mac when a script needs a particular feature.</td>
+</tr>
+<tr>
+<td>Which implementation supplies the command?</td>
+<td>Running zsh leaves the external utilities on your search path in place. To print a file's byte size, macOS <code>stat</code> takes <code>stat -f '%z' ./file</code> and GNU <code>stat</code> takes <code>stat -c '%s' ./file</code>. The appendix's final project uses <code>wc -c &lt; ./file</code> on both platforms.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>whence -a stat</code> in zsh shows which executable will run, including any other installation earlier in your <code>PATH</code>. The core course marks Linux-specific examples such as GNU <code>df --output</code> and util-linux <code>flock</code>. The two shells share enough syntax to make some examples look familiar, so the first two labs deliberately compare actual command output. <a href="https://support.apple.com/guide/terminal/change-the-default-shell-trml113/mac">Apple Terminal shell settings</a> · <a href="https://github.com/apple-oss-distributions/file_cmds/blob/main/stat/stat.1">Apple’s stat manual</a> · <a href="https://www.gnu.org/software/coreutils/manual/html_node/stat-invocation.html">GNU stat</a></p>
+<h2 id="using-the-appendix">Using the appendix</h2>
+<p>If you mostly use Terminal at a prompt, try the named-directory and tab-completion labs. If you write scripts, work through arguments, globs and modifiers before trying the inventory project. Each lab has a prediction, a terminal exercise and a worked answer. The <a href="../../reference/field-guide.html">Bash field guide</a> and <a href="../../reference/toolbox.html">Linux toolbox</a> are available for comparison.</p></div>
+<section class="index-section" aria-labelledby="zsh-lessons"><h2 id="zsh-lessons">Zsh lessons</h2><ol><li><a href="01-choose-the-shell-on-macos.html">Choose the interpreter from a zsh prompt</a></li>
+<li><a href="02-keep-words-and-index-arrays.html">Predict how zsh passes words and indexes arrays</a></li>
+<li><a href="03-use-recursive-glob-qualifiers.html">Select files with recursive globs and qualifiers</a></li>
+<li><a href="04-transform-paths-and-lists.html">Transform a path or a list inside zsh</a></li>
+<li><a href="05-navigate-with-named-directories.html">Give a working tree a name</a></li>
+<li><a href="06-complete-a-command-with-tab.html">Teach Tab which arguments your command accepts</a></li>
+<li><a href="07-autoload-a-function.html">Load a function only when it is called</a></li>
+<li><a href="08-inventory-logs-on-mac-and-linux.html">Inventory a log directory on macOS or Linux</a></li></ol></section>
+<div class="inline-links"><a href="../../index.html">Return to the Bash course</a>
+<a href="../../reference/field-guide.html">Bash field guide</a></div></article>
+</main>
+</body>
+</html>

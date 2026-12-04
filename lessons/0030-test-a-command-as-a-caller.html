@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test output, diagnostics, and status separately | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 30 · <a href="../index.html#unit-6">Engineering a command-line tool</a></p>
+<h1>Test output, diagnostics, and status separately</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A useful command-line test can catch a script that prints the right words on the wrong stream. Define what the caller can observe and exercise the public command exactly as they would.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">cat &gt; owner.sh &lt;&lt;'BASH'
+if [ &quot;$#&quot; -ne 1 ]; then
+    printf 'usage: owner.sh NAME\n' &gt;&amp;2
+    exit 2
+fi
+printf 'owner=%s\n' &quot;$1&quot;
+BASH
+printf 'owner=Lee Kim\n' &gt; expected
+bash owner.sh 'Lee Kim' &gt; actual 2&gt; errors
+status=$?
+if [ &quot;$status&quot; -eq 0 ] &amp;&amp; cmp -s expected actual &amp;&amp; [ ! -s errors ]; then
+    printf 'PASS valid name\n'
+else
+    printf 'FAIL valid name\n'
+fi
+</code></pre>
+<p>Saving <code>$?</code> immediately records the status of the program under test. <code>cmp</code> checks the actual bytes, including the final newline. The redirected files keep both streams available for inspection when a check fails.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>What status should <code>bash owner.sh ''</code> return under this contract?</p></div>
+<form class="prediction" data-answer="0" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>0</code></p><p>The caller supplied exactly one argument, an empty name. An empty string is accepted by this implementation and produces <code>owner=</code> followed by a newline.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write a test for calling <code>owner.sh</code> with zero arguments. Assert status 2, zero-byte standard output, and a diagnostic on standard error. Then edit the script to accidentally print the usage message to standard output. Verify your test fails and reports why.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">cat &gt; test-missing.sh &lt;&lt;'BASH'
+bash owner.sh &gt; actual 2&gt; errors
+status=$?
+if [ &quot;$status&quot; -ne 2 ]; then printf 'wrong status: %s\n' &quot;$status&quot;; exit 1; fi
+if [ -s actual ]; then printf 'unexpected standard output\n'; exit 1; fi
+if [ ! -s errors ]; then printf 'missing diagnostic\n'; exit 1; fi
+printf 'PASS missing name\n'
+BASH
+bash test-missing.sh
+</code></pre>
+<p>Removing <code>&gt;&amp;2</code> from the usage line makes the test stop with <code>unexpected standard output</code>. Restore the redirection and rerun. For a file-producing command, add assertions about what an existing destination contains after a failed call.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Look up byte comparisons and the exit status available to the calling shell. <a href="https://www.gnu.org/software/diffutils/manual/diffutils.html">GNU Diffutils, Comparing and Merging Files</a> · <a href="https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html">GNU Bash manual, Exit Status</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0029-diagnose-an-expansion-bug.html" rel="prev"><small>Previous lesson</small>Diagnose an expansion bug from a trace</a><a href="0031-wait-for-a-child.html" rel="next"><small>Next lesson</small>Wait for the process you started</a></nav>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a decision from an exit status | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 05 · <a href="../index.html#unit-1">The shell and its commands</a></p>
+<h1>Make a decision from an exit status</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A command returns an integer <strong>exit status</strong> to its caller. Zero means success. <code>if</code> runs a command and selects a branch using that status. This lets the command that actually reads a file decide whether a script can use it.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">printf 'ready\n' &gt; state
+if cat state; then
+    printf 'read succeeded\n'
+else
+    printf 'read failed\n' &gt;&amp;2
+fi
+test -f state
+printf 'test status=%s\n' &quot;$?&quot;
+</code></pre>
+<p><code>test -f</code> checks whether a path resolves to a regular file. <code>$?</code> contains the previous command's status, so inspect it immediately. The redirection <code>&gt;&amp;2</code> sends the message to standard error, the stream callers usually reserve for diagnostics. In the example, <code>cat</code> writes the file contents to standard output.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>If <code>state</code> exists as created above, what number follows <code>test status=</code>?</p></div>
+<form class="prediction" data-answer="0" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>0</code></p><p>The file test succeeded. A later command, even another <code>printf</code>, will replace <code>$?</code> with its own status.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write <code>has-text.sh</code>. Use <code>[ -s "$1" ]</code>, a file test that succeeds for a file of nonzero size. On a nonempty file print <code>has data</code> and succeed. For an empty or missing file print <code>no data</code> on standard error and return 1. Try all three inputs.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">cat &gt; has-text.sh &lt;&lt;'BASH'
+if [ -s &quot;$1&quot; ]; then
+    printf 'has data\n'
+else
+    printf 'no data\n' &gt;&amp;2
+    exit 1
+fi
+BASH
+touch empty
+bash has-text.sh state
+bash has-text.sh empty
+printf 'empty status=%s\n' &quot;$?&quot;
+bash has-text.sh missing
+printf 'missing status=%s\n' &quot;$?&quot;
+</code></pre>
+<p>The spaces around <code>[</code> and <code>]</code> matter. Bash treats the opening bracket as a command name and passes the closing bracket as its final argument. Here both negative cases have status 1.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read the rule for <code>if</code>, then compare the file tests <code>-f</code> and <code>-s</code>. <a href="https://www.gnu.org/software/bash/manual/html_node/Conditional-Constructs.html">GNU Bash manual, Conditional Constructs</a> · <a href="https://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html">Bash Conditional Expressions</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0004-pass-settings-to-a-child.html" rel="prev"><small>Previous lesson</small>Pass a setting to a child process</a><a href="0006-dispatch-with-case.html" rel="next"><small>Next lesson</small>Give a script two subcommands</a></nav>
+</footer>
+</main>
+</body>
+</html>

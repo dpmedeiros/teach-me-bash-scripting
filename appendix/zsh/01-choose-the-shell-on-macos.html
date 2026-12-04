@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose the interpreter from a zsh prompt | Optional zsh appendix</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<script src="../../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../../index.html#course-map">Course map</a> <a href="index.html#practice">Practice setup</a> <a href="../../reference/field-guide.html">Field guide</a> <a href="../../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow"><a href="index.html">Optional zsh appendix</a> · Lesson 01</p>
+<h1>Choose the interpreter from a zsh prompt</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>Opening Terminal in zsh leaves you free to run a Bash script. The program that interprets a script depends on how you launch it. You can demonstrate all three launch forms with a single file.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><p>Begin in a fresh <a href="index.html#practice">zsh practice directory</a>. The probe uses syntax both shells understand so you can observe which interpreter read it.</p>
+<pre><code class="language-zsh">cat &gt; shell-probe &lt;&lt;'SH'
+#!/usr/bin/env zsh
+if [ -n &quot;${ZSH_VERSION-}&quot; ]; then
+    printf 'zsh\n'
+elif [ -n &quot;${BASH_VERSION-}&quot; ]; then
+    printf 'bash\n'
+else
+    printf 'another shell\n'
+fi
+SH
+chmod u+x shell-probe
+./shell-probe
+bash ./shell-probe
+zsh -f ./shell-probe
+</code></pre>
+<p>The outputs are <code>zsh</code>, <code>bash</code> and <code>zsh</code>. The executable file starts with a <strong>shebang</strong>, the line that chooses the interpreter for <code>./shell-probe</code>. A command that already names an interpreter passes the file to that interpreter to read. The <code>-f</code> option belongs to the particular zsh process you start. A new zsh launched by this shebang can read your <code>.zshenv</code> again.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>In a Terminal window whose login shell is zsh, what word does <code>bash ./shell-probe</code> print?</p></div>
+<form class="prediction" data-answer="bash" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>bash</code></p><p>The explicit launch selects Bash. The Terminal profile and the <code>SHELL</code> environment variable can continue to refer to zsh throughout that run.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write <code>count-args.zsh</code> with a zsh shebang. Print the number of arguments with the zsh builtin <code>print -r --</code>. Run it directly with <code>'night shift' ''</code> and then with three separate words. Inspect how zsh resolves <code>print</code> and <code>wc</code> on your machine.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-zsh">cat &gt; count-args.zsh &lt;&lt;'ZSH'
+#!/usr/bin/env zsh
+print -r -- &quot;$#&quot;
+ZSH
+chmod u+x count-args.zsh
+./count-args.zsh 'night shift' ''
+./count-args.zsh one two three
+whence -w print wc
+</code></pre>
+<p>The counts are 2 and 3. <code>whence -w</code> reports the command type. In a clean zsh session, <code>print</code> is a builtin and <code>wc</code> is an external command. In <code>print -r --</code>, <code>-r</code> preserves backslashes and <code>--</code> ends option parsing.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Apple explains how Terminal chooses a shell. The zsh manual describes <code>-f</code>, invocation by filename, and interactive sessions. <a href="https://support.apple.com/guide/terminal/change-the-default-shell-trml113/mac">Apple Terminal User Guide</a> · <a href="https://zsh.sourceforge.io/Doc/Release/Invocation.html">zsh invocation</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<span></span><a href="02-keep-words-and-index-arrays.html" rel="next"><small>Next lesson</small>Predict how zsh passes words and indexes arrays</a></nav>
+</footer>
+</main>
+</body>
+</html>

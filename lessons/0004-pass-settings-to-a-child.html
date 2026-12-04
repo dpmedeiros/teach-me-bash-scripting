@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pass a setting to a child process | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 04 · <a href="../index.html#unit-1">The shell and its commands</a></p>
+<h1>Pass a setting to a child process</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A script can use a shell variable to remember a value. A program it starts receives a collection of name/value pairs called its <strong>environment</strong>. Export a variable when a child needs to read it.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">unset BUILD_LABEL
+BUILD_LABEL=nightly
+bash -c 'printf &quot;&lt;%s&gt;\n&quot; &quot;${BUILD_LABEL-unset}&quot;'
+export BUILD_LABEL
+bash -c 'printf &quot;&lt;%s&gt;\n&quot; &quot;$BUILD_LABEL&quot;'
+BUILD_LABEL=trial bash -c 'printf &quot;&lt;%s&gt;\n&quot; &quot;$BUILD_LABEL&quot;'
+printf '&lt;%s&gt;\n' &quot;$BUILD_LABEL&quot;
+</code></pre>
+<p>The four lines are <code>&lt;unset&gt;</code>, <code>&lt;nightly&gt;</code>, <code>&lt;trial&gt;</code>, and <code>&lt;nightly&gt;</code>. <code>bash -c</code> runs the command string in a child shell. Single quotes keep the parent from expanding that string. The assignment before a command supplies a value for that invocation. In <code>${BUILD_LABEL-unset}</code>, the text following the minus sign is a fallback for an unset variable.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>What value does the parent print after <code>BUILD_LABEL=trial bash -c 'true'</code> in this example?</p></div>
+<form class="prediction" data-answer="nightly" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>nightly</code></p><p>The assignment prefix applies to that child invocation. The parent's exported variable keeps its value.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write a command that prints a message in a child Bash process using the variable <code>RUN_KIND</code>. Start with it unset. Supply <code>dry run</code> for just the first invocation. In a second child, print <code>ordinary</code> when it is absent.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">unset RUN_KIND
+RUN_KIND='dry run' bash -c 'printf &quot;%s\n&quot; &quot;$RUN_KIND&quot;'
+bash -c 'printf &quot;%s\n&quot; &quot;${RUN_KIND-ordinary}&quot;'
+</code></pre>
+<p>If the first output is blank, inspect the quotes around the command string. Ask which shell saw the dollar sign first.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Look up which assignments a child inherits and how an assignment before a command changes its environment. <a href="https://www.gnu.org/software/bash/manual/html_node/Environment.html">GNU Bash manual, Environment</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0003-choose-the-interpreter.html" rel="prev"><small>Previous lesson</small>Choose which shell runs a file</a><a href="0005-make-a-decision-from-status.html" rel="next"><small>Next lesson</small>Make a decision from an exit status</a></nav>
+</footer>
+</main>
+</body>
+</html>

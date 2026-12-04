@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parse options without losing filenames | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 26 · <a href="../index.html#unit-6">Engineering a command-line tool</a></p>
+<h1>Parse options without losing filenames</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A tool should accept options and still handle a filename that starts with a dash. The shell builtin <code>getopts</code> walks short options in the script's own argument list. It records where the operands begin so you can forward them intact.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">cat &gt; pick.sh &lt;&lt;'BASH'
+number=no
+format=short
+while getopts ':nf:' option; do
+    case $option in
+        n) number=yes ;;
+        f) format=$OPTARG ;;
+        :) printf 'missing value for -%s\n' &quot;$OPTARG&quot; &gt;&amp;2; exit 2 ;;
+        \?) printf 'unknown option: -%s\n' &quot;$OPTARG&quot; &gt;&amp;2; exit 2 ;;
+    esac
+done
+shift &quot;$((OPTIND - 1))&quot;
+printf 'number=%s format=%s files=%s\n' &quot;$number&quot; &quot;$format&quot; &quot;$#&quot;
+for file in &quot;$@&quot;; do printf '&lt;%s&gt;\n' &quot;$file&quot;; done
+BASH
+bash pick.sh -n -f long -- '-report' 'two words'
+</code></pre>
+<p>In the option string, <code>n</code> takes no value and <code>f:</code> requires one. The leading colon lets the script choose the diagnostics. <code>OPTARG</code> holds an option's value or offending letter, and <code>OPTIND</code> points to the next argument. <code>--</code> marks the end of options.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>How many file operands remain after <code>bash pick.sh -f long -- -n ''</code> parses its options?</p></div>
+<form class="prediction" data-answer="2" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>2</code></p><p><code>long</code> belongs to <code>-f</code>. After <code>--</code>, both <code>-n</code> and the empty argument are operands.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Constrain <code>-f</code> to <code>short</code> or <code>long</code>, and require at least one filename. Return 2 and print a diagnostic for a bad format, missing option value, unknown option, or missing filename. Build a five-command acceptance table that includes one valid dash-prefixed filename.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><p>Insert these checks immediately after <code>shift</code>, ahead of the first <code>printf</code>.</p>
+<pre><code class="language-bash">case $format in
+    short|long) ;;
+    *) printf 'bad format: %s\n' &quot;$format&quot; &gt;&amp;2; exit 2 ;;
+esac
+if [ &quot;$#&quot; -eq 0 ]; then
+    printf 'expected at least one file\n' &gt;&amp;2
+    exit 2
+fi
+</code></pre>
+<p>Try arguments <code>-f wide x</code>, <code>-f</code>, <code>-z</code>, no arguments, and <code>-- -notes</code>. The first four calls should return 2. The final call should succeed and print <code>&lt;-notes&gt;</code>. POSIX <code>getopts</code> handles short options. A long-option interface needs its own documented parser.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Check the option string, error reporting and <code>OPTIND</code> in the standard's <code>getopts</code> entry. <a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/getopts.html">POSIX getopts</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0025-check-an-archive-by-restoring-it.html" rel="prev"><small>Previous lesson</small>Verify an archive by restoring it</a><a href="0027-handle-failure-explicitly.html" rel="next"><small>Next lesson</small>Preserve failures across functions</a></nav>
+</footer>
+</main>
+</body>
+</html>

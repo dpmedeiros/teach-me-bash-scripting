@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bash field guide | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html" aria-current="page">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<article class="reference"><header class="page-title">
+<p class="eyebrow">Course reference</p><h1>Bash field guide</h1></header>
+<div class="rich"><p>Use this beside a script when you need to answer four questions. Which shell interprets the line? Which arguments reach the command? Where do the bytes go? Which status reaches the caller? For utility options and examples, open the <a href="toolbox.html">Linux toolbox</a>.</p>
+<h2 id="from-source-text-to-arguments">From source text to arguments</h2>
+<p>In an ordinary Bash command argument, <strong>expansion</strong> replaces parts of a word before the target command runs. Braces expand first. Tilde expansion, parameter expansion, command substitution and arithmetic then apply where relevant. Unquoted results may undergo word splitting and filename expansion. Bash removes syntactic quotes at the end. Assignments, <code>[[ ... ]]</code> and redirections have rules of their own. <a href="https://www.gnu.org/software/bash/manual/html_node/Shell-Expansions.html">Bash expansion order</a></p>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>You write</th>
+<th>What the command receives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'a b'</code> or <code>"a b"</code></td>
+<td>One argument containing a space.</td>
+</tr>
+<tr>
+<td><code>'$name'</code></td>
+<td>The literal five characters <code>$name</code>.</td>
+</tr>
+<tr>
+<td><code>"$name"</code></td>
+<td>One argument with the variable's value, even when it is empty.</td>
+</tr>
+<tr>
+<td><code>"$@"</code></td>
+<td>Each positional argument intact. With zero positional arguments, zero words.</td>
+</tr>
+<tr>
+<td><code>"${items[@]}"</code></td>
+<td>Each indexed array element intact, including empty values.</td>
+</tr>
+<tr>
+<td><code>*.txt</code></td>
+<td>Matching filenames. With default Bash settings an unmatched pattern survives literally.</td>
+</tr>
+<tr>
+<td><code>"prefix"*.txt</code></td>
+<td>A literal prefix followed by an active pattern.</td>
+</tr>
+<tr>
+<td><code>$(command)</code> inside double quotes</td>
+<td>One argument containing standard output with all trailing newlines removed.</td>
+</tr>
+<tr>
+<td><code>{red,blue}.txt</code></td>
+<td>Two words, <code>red.txt</code> and <code>blue.txt</code>, even if neither file exists.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a quick inspection in Bash, run the following function and then <code>show 'a b' '' '*.txt'</code>. Bash's <code>%q</code> prints a representation suitable for re-entry at a shell prompt. A zero count produces no per-argument lines. <a href="../lessons/0002-see-the-argument-list.html">See the argument-list lesson</a></p>
+<pre><code class="language-bash">show() {
+    printf 'argc=%s\n' &quot;$#&quot;
+    for arg in &quot;$@&quot;; do printf '  %q\n' &quot;$arg&quot;; done
+}
+</code></pre>
+<h2 id="choose-the-pattern-language">Choose the pattern language</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Expression</th>
+<th>Example result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Match a filename suffix in a POSIX shell</td>
+<td><code>case $name in *.log) ... ;; esac</code></td>
+<td>Matches <code>service.log</code> including a space earlier in the name.</td>
+</tr>
+<tr>
+<td>Match a glob inside Bash</td>
+<td><code>[[ $name == *.log ]]</code></td>
+<td>Quotes around a variable on the right make its value literal when you want equality.</td>
+</tr>
+<tr>
+<td>Match an extended regular expression in Bash</td>
+<td><code>[[ $line =~ $re ]]</code></td>
+<td>A successful parenthesized capture is available in <code>${BASH_REMATCH[1]}</code>.</td>
+</tr>
+<tr>
+<td>Search file contents for a literal word or phrase</td>
+<td><code>grep -F -e "$needle" file</code></td>
+<td>Prints matching lines and returns 1 if there are none.</td>
+</tr>
+<tr>
+<td>Select complete text records matching an ERE</td>
+<td><code>grep -E -x -e "$re" file</code></td>
+<td>Returns matches for the whole line.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Try a capture.</strong> Set <code>line='job-017 finished'</code> and extract just <code>017</code>. Keep the regular expression in a variable and expand the right-hand side unquoted in <code>[[ ... =~ ... ]]</code>. Quoting the expansion would ask Bash to match the literal expression text. <a href="https://www.gnu.org/software/bash/manual/html_node/Conditional-Constructs.html">Bash conditional constructs</a></p>
+<pre><code class="language-bash">line='job-017 finished'
+re='^job-([0-9]+) finished$'
+if [[ $line =~ $re ]]; then
+    printf '%s\n' &quot;${BASH_REMATCH[1]}&quot;
+fi
+</code></pre>
+<h2 id="store-one-string-a-list-or-a-lookup">Store one string, a list, or a lookup</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Bash spelling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read without assigning a default</td>
+<td><code>"${mode:-default}"</code> substitutes for unset or empty. <code>"${mode-default}"</code> substitutes only for unset.</td>
+</tr>
+<tr>
+<td>Remove through the last slash</td>
+<td><code>"${path##*/}"</code></td>
+</tr>
+<tr>
+<td>Remove one literal suffix</td>
+<td><code>"${name%.tsv}"</code></td>
+</tr>
+<tr>
+<td>Count positional arguments</td>
+<td><code>"$#"</code></td>
+</tr>
+<tr>
+<td>Build an argument list</td>
+<td><code>args=(-F -x); args+=(-e "$needle"); grep "${args[@]}" -- "$file"</code></td>
+</tr>
+<tr>
+<td>Forward a command and its arguments from a wrapper</td>
+<td><code>"$@"</code> runs the command. <code>exec "$@"</code> replaces the current shell process with it on success.</td>
+</tr>
+<tr>
+<td>Supply a value to one child</td>
+<td><code>MODE=quick command_name</code></td>
+</tr>
+<tr>
+<td>Export a value to later children</td>
+<td><code>export MODE=quick</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A Bash <strong>associative array</strong> uses string keys. The lookup below distinguishes an absent key from a present key holding an empty string. Try adding <code>owner[missing]=Jo</code>, then repeat the loop. Keep option lists and dynamic commands as arrays so each argument stays data throughout execution. <a href="https://www.gnu.org/software/bash/manual/html_node/Arrays.html">Bash arrays</a></p>
+<pre><code class="language-bash">declare -A owner=(['night shift']='Lee Kim' [unassigned]='')
+for key in 'night shift' unassigned missing; do
+    if [[ ${owner[$key]+present} ]]; then
+        printf '%s -&gt; &lt;%s&gt;\n' &quot;$key&quot; &quot;${owner[$key]}&quot;
+    else
+        printf '%s -&gt; absent\n' &quot;$key&quot;
+    fi
+done
+</code></pre>
+<h2 id="follow-bytes-and-status">Follow bytes and status</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Construct</th>
+<th>What to trace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reader &lt; file</code></td>
+<td>The shell opens the file and supplies it on descriptor 0.</td>
+</tr>
+<tr>
+<td><code>cmd &gt; out 2&gt; err</code></td>
+<td>Descriptor 1 goes to <code>out</code> and descriptor 2 goes to <code>err</code>. Both files are truncated.</td>
+</tr>
+<tr>
+<td><code>cmd &gt;&gt; log 2&gt;&amp;1</code></td>
+<td>Both descriptors refer to the append destination after the duplication.</td>
+</tr>
+<tr>
+<td><code>cmd 2&gt;&amp;1 &gt; out</code></td>
+<td>Descriptor 2 keeps the original standard output destination.</td>
+</tr>
+<tr>
+<td><code>a &#124; b</code></td>
+<td><code>b</code> reads <code>a</code>'s standard output. By default Bash reports <code>b</code>'s status.</td>
+</tr>
+<tr>
+<td><code>if result=$(helper); then ...; fi</code></td>
+<td>Capture the helper's text and test the status from the assignment.</td>
+</tr>
+<tr>
+<td><code>local result; result=$(helper)</code></td>
+<td>Separate declaring a local from running the helper so its failure is observable.</td>
+</tr>
+<tr>
+<td><code>( cd -- dir &amp;&amp; work )</code></td>
+<td>Apply a directory change in a subshell.</td>
+</tr>
+<tr>
+<td><code>while ...; do ...; done &lt; file</code></td>
+<td>The loop runs in the current shell and can update its variables.</td>
+</tr>
+<tr>
+<td><code>producer &amp; pid=$!</code> followed by <code>wait "$pid"</code></td>
+<td>Use the child’s termination status to decide the final outcome.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Process substitution, <code>&lt;(producer)</code>, lets readers accept a producer as a file. To obtain the producer’s status in Bash, open a descriptor, immediately save <code>$!</code>, consume the stream, then <code>wait</code>. In this exercise the reader accepts one row and the producer returns 6. The explicit wait makes both facts visible. <a href="https://www.gnu.org/software/bash/manual/html_node/Process-Substitution.html">Bash process substitution</a> · <a href="https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html">Bash wait builtin</a></p>
+<pre><code class="language-bash">exec {feed}&lt; &lt;(printf 'row\n'; exit 6)
+producer_pid=$!
+mapfile -t rows &lt;&amp;&quot;$feed&quot;
+exec {feed}&lt;&amp;-
+wait &quot;$producer_pid&quot;
+printf 'producer=%s rows=%s\n' &quot;$?&quot; &quot;${#rows[@]}&quot;
+</code></pre>
+<p>Bash's <code>set -o pipefail</code> reports the rightmost nonzero stage, or zero if all stages succeed. Capture <code>"${PIPESTATUS[@]}"</code> immediately when you need all of them. Test expected nonzero statuses explicitly. A no-match result from <code>grep</code> and different files from <code>diff</code> both return 1 after completing their requested operation. <a href="../lessons/0014-read-pipeline-status.html">Pipeline status</a> · <a href="../lessons/0027-handle-failure-explicitly.html">Handling failures in functions</a></p>
+<h2 id="select-a-portability-target">Select a portability target</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Features used in this course</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POSIX shell across older deployed systems</td>
+<td><code>case</code>, <code>[ ... ]</code>, <code>"$@"</code>, <code>getopts</code>, shell functions, <code>$(...)</code> and <code>$((...))</code>. Test on the actual target shell.</td>
+</tr>
+<tr>
+<td>POSIX.1-2024</td>
+<td>Adds interfaces including <code>set -o pipefail</code>, <code>find -print0</code> and <code>xargs -0</code> relative to the 2017 edition. Deployed shells and utilities vary by release.</td>
+</tr>
+<tr>
+<td>Bash</td>
+<td><code>[[ ... ]]</code>, indexed and associative arrays, <code>mapfile</code>, <code>PIPESTATUS</code>, <code>shopt</code> and process substitution. Declare Bash as the interpreter when you use these.</td>
+</tr>
+<tr>
+<td>GNU userland</td>
+<td><code>sort -z</code>, <code>stat -c</code> and <code>df --output</code> are examples of utility interfaces with their own portability requirements, independent of your shell.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>sh script</code> selects <code>sh</code> even when the script's first line names Bash. A Bash program may call a completely portable <code>awk</code> script. Portability depends on both the interpreter and every utility option you use. <a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html">POSIX Shell Command Language</a> · <a href="../lessons/0036-port-a-script-to-sh.html">Port a script to sh</a></p>
+<h2 id="a-small-glossary">A small glossary</h2>
+<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning when reading a script</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Argument</td>
+<td>A single string at one position in the command's argument list.</td>
+</tr>
+<tr>
+<td>Builtin</td>
+<td>A command implemented inside the shell, such as <code>cd</code> or <code>read</code>.</td>
+</tr>
+<tr>
+<td>File descriptor</td>
+<td>A process-local number for an open input or output. The usual initial numbers are 0, 1 and 2.</td>
+</tr>
+<tr>
+<td>Glob</td>
+<td>A shell pattern for matching strings or filenames. <code>*.txt</code> matches names ending in <code>.txt</code>.</td>
+</tr>
+<tr>
+<td>Locale</td>
+<td>Settings that influence sorting, character classes, messages and numeric formatting. <code>LC_ALL=C</code> selects predictable byte ordering for these exercises.</td>
+</tr>
+<tr>
+<td>NUL</td>
+<td>The zero byte. A filename cannot contain it, so it can separate arbitrary filenames. A newline can occur in a filename.</td>
+</tr>
+<tr>
+<td>Operand</td>
+<td>A value a utility acts on after it has interpreted its options, such as the input file in <code>sort -u names</code>.</td>
+</tr>
+<tr>
+<td>Record / field</td>
+<td>A record is one logical item, often one line. A field is one component of that item, such as a tab-separated service name.</td>
+</tr>
+<tr>
+<td>Standard streams</td>
+<td>Standard input supplies data, standard output carries results, and standard error carries diagnostics.</td>
+</tr>
+<tr>
+<td>Subshell</td>
+<td>A separate shell execution environment that inherits state. Its ordinary variable and directory changes stay there.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="return-to-a-skill">Return to a skill</h2>
+<p>For a five-minute review, write one of these from memory in a fresh practice directory. Compare your result with the linked lesson after running it.</p>
+<ul>
+<li>Tomorrow, forward <code>'two words'</code>, <code>''</code> and <code>'*.log'</code> through a wrapper without changing the argument count. <a href="../lessons/0002-see-the-argument-list.html">Arguments</a></li>
+<li>After a few days, distinguish zero matches from a missing input file using status and diagnostics. <a href="../lessons/0017-match-lines-with-grep.html">Grep</a></li>
+<li>A week later, read an unterminated record, then switch to counting paths containing newlines. Choose a delimiter separately for each job. <a href="../lessons/0015-read-lines-without-losing-data.html">Text records</a> · <a href="../lessons/0022-carry-filenames-through-pipes.html">Filename records</a></li>
+<li>For a mastery review, run a project from a different directory, supply a bad input midway, and show which previous data survives. <a href="../lessons/0038-package-a-release-tree.html">Release archive</a> · <a href="../lessons/0040-publish-a-validated-report.html">Build report</a></li>
+</ul></div></article>
+</main>
+</body>
+</html>

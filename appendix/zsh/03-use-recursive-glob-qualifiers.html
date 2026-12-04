@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select files with recursive globs and qualifiers | Optional zsh appendix</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<script src="../../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../../index.html#course-map">Course map</a> <a href="index.html#practice">Practice setup</a> <a href="../../reference/field-guide.html">Field guide</a> <a href="../../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow"><a href="index.html">Optional zsh appendix</a> · Lesson 03</p>
+<h1>Select files with recursive globs and qualifiers</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>Zsh can select files by both name and type while building an argument list. A <strong>glob qualifier</strong> is a test or modifier in parentheses at the end of a pattern. For example, <code>(.)</code> keeps regular files, <code>(/)</code> keeps directories, and <code>(N)</code> makes an unmatched pattern yield zero words for that one use.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-zsh">mkdir -p tree/sub tree/.archive tree/folder.log
+touch 'tree/root log.log' tree/sub/error.log tree/.archive/older.log
+ln -s sub/error.log tree/link.log
+visible=(tree/**/*.log(.N))
+including_hidden=(tree/**/*.log(.DN))
+missing=(tree/**/*.csv(.N))
+printf 'visible=%d with-hidden=%d empty=%d\n' \
+    &quot;${#visible[@]}&quot; &quot;${#including_hidden[@]}&quot; &quot;${#missing[@]}&quot;
+</code></pre>
+<p><code>**/</code> descends through directories and can match zero directory levels. The dot qualifier selects regular files themselves, so this pattern skips the symlink and the directory whose name ends in <code>.log</code>. <code>D</code> includes names starting with a dot for this pattern. The counts are 2, 3 and 0. Without <code>N</code>, native zsh normally reports an error for an unmatched glob.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>How many directories match <code>tree/**/*.log(/N)</code> in this fixture?</p></div>
+<form class="prediction" data-answer="1" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>1</code></p><p>The slash qualifier selects the directory <code>tree/folder.log</code>. The regular log files and the symlink fail the directory test.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Add a hidden regular file named <code>tree/.new.log</code>. Print the relative paths to all regular logs, including dot files and dot directories. Then collect only symbolic links ending in <code>.log</code> using the <code>@</code> qualifier. Count array elements so a filename containing a space still contributes exactly one.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-zsh">touch tree/.new.log
+logs=(tree/**/*.log(.DN))
+links=(tree/**/*.log(@DN))
+for entry in &quot;${logs[@]}&quot;; do print -r -- &quot;$entry&quot;; done
+printf '%d regular, %d symbolic\n' &quot;${#logs[@]}&quot; &quot;${#links[@]}&quot;
+</code></pre>
+<p>You should see four regular files and one symbolic link. The shell does the selection before it calls <code>print</code>. A caller can pass <code>"${logs[@]}"</code> directly to another program to preserve each path.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Look up “Recursive Globbing” and “Glob Qualifiers” for the rules about symlinks, dot files and the per-pattern null match. <a href="https://zsh.sourceforge.io/Doc/Release/Expansion.html#Filename-Generation">zsh filename generation</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="02-keep-words-and-index-arrays.html" rel="prev"><small>Previous lesson</small>Predict how zsh passes words and indexes arrays</a><a href="04-transform-paths-and-lists.html" rel="next"><small>Next lesson</small>Transform a path or a list inside zsh</a></nav>
+</footer>
+</main>
+</body>
+</html>

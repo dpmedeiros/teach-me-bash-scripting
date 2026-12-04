@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route output and errors to different places | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 12 · <a href="../index.html#unit-3">Files, streams, and pipelines</a></p>
+<h1>Route output and errors to different places</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A <strong>file descriptor</strong> is a small number a process uses to refer to an open input or output. Commands normally start with 0 for standard input, 1 for standard output, and 2 for standard error. These numbers let a script keep a report clean while sending diagnostics elsewhere.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">emit() {
+    printf 'report\n'
+    printf 'warning\n' &gt;&amp;2
+}
+emit &gt; report.txt 2&gt; errors.txt
+cat report.txt
+cat errors.txt
+emit &gt; together.txt 2&gt;&amp;1
+cat together.txt
+</code></pre>
+<p><code>&gt;</code> opens a file for writing and truncates any existing contents. <code>&gt;&gt;</code> appends. Bash processes redirections from left to right. In the last call, descriptor 1 already refers to <code>together.txt</code> when <code>2&gt;&amp;1</code> copies its destination to descriptor 2.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>With standard output initially at your terminal, which word appears there during <code>emit 2&gt;&amp;1 &gt; only.txt</code>?</p></div>
+<form class="prediction" data-answer="warning" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>warning</code></p><p>Descriptor 2 takes the current destination of descriptor 1, the terminal. Bash then sends descriptor 1 to the file. <code>report</code> goes into <code>only.txt</code>.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Open descriptor 3 for an audit file named <code>audit.log</code>. Write two entries using two different commands while leaving normal output on your terminal. Close descriptor 3 and read the file. Repeat using append mode and check the line count.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">exec 3&gt; audit.log
+printf 'started\n' &gt;&amp;3
+printf 'still on the terminal\n'
+printf 'finished\n' &gt;&amp;3
+exec 3&gt;&amp;-
+cat audit.log
+exec 3&gt;&gt; audit.log
+printf 'retried\n' &gt;&amp;3
+exec 3&gt;&amp;-
+wc -l &lt; audit.log
+</code></pre>
+<p><code>exec</code> without a program applies these redirections to the current shell. After the append, <code>wc</code> reports three lines. Closing the descriptor keeps later commands from inheriting it.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Follow the redirection examples in order and trace which descriptor each operation duplicates. <a href="https://www.gnu.org/software/bash/manual/html_node/Redirections.html">GNU Bash manual, Redirections</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0011-select-paths-with-globs.html" rel="prev"><small>Previous lesson</small>Select the files a script should touch</a><a href="0013-choose-how-to-supply-text.html" rel="next"><small>Next lesson</small>Keep the right newlines when passing text</a></nav>
+</footer>
+</main>
+</body>
+</html>

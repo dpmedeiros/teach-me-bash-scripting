@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Give a shell function a usable result | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 10 · <a href="../index.html#unit-2">Writing reusable scripts</a></p>
+<h1>Give a shell function a usable result</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>A function can write a value to standard output and return a status to its caller. Decide which means success before writing the caller. This function prints a short label when it recognizes a build type.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">build_label() {
+    local kind=$1
+    case $kind in
+        release) printf '%s\n' stable ;;
+        trial)   printf '%s\n' preview ;;
+        *)       printf 'unknown kind: %s\n' &quot;$kind&quot; &gt;&amp;2; return 2 ;;
+    esac
+}
+if label=$(build_label trial); then
+    printf 'channel=%s\n' &quot;$label&quot;
+fi
+</code></pre>
+<p><code>local</code> limits the variable to the function and functions it calls in Bash. <code>return</code> ends that function. <code>$(...)</code> captures standard output and removes trailing newlines. The assignment takes the function call's exit status, so <code>if</code> can test whether it obtained a value. A diagnostic sent to standard error stays visible.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>What exit status does <code>build_label nightly</code> return?</p></div>
+<form class="prediction" data-answer="2" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>2</code></p><p>The default branch writes its diagnostic to standard error and explicitly returns 2. A caller can propagate that status or handle it.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write <code>suffix_for</code>. Given <code>table</code>, it prints <code>.tsv</code>. Given <code>note</code>, it prints <code>.txt</code>. For any other value it writes a diagnostic to standard error and returns 2. Write a caller that captures the suffix and prints <code>daily.tsv</code> only when the call succeeds.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">suffix_for() {
+    case $1 in
+        table) printf '.tsv\n' ;;
+        note)  printf '.txt\n' ;;
+        *)     printf 'unknown format: %s\n' &quot;$1&quot; &gt;&amp;2; return 2 ;;
+    esac
+}
+if suffix=$(suffix_for table); then
+    printf 'daily%s\n' &quot;$suffix&quot;
+fi
+</code></pre>
+<p>Try <code>suffix_for other &gt; result</code> and inspect both <code>$?</code> and the file. The result file has zero bytes. The diagnostic went to the terminal.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read the rules for local variables, function results, and the trailing newlines removed during command substitution. <a href="https://www.gnu.org/software/bash/manual/html_node/Shell-Functions.html">GNU Bash manual, Shell Functions</a> · <a href="https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html">Command Substitution</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0009-count-with-validated-integers.html" rel="prev"><small>Previous lesson</small>Count values with a loop</a><a href="0011-select-paths-with-globs.html" rel="next"><small>Next lesson</small>Select the files a script should touch</a></nav>
+</footer>
+</main>
+</body>
+</html>

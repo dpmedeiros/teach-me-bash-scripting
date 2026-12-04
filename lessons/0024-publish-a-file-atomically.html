@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preserve yesterday&#x27;s report when today&#x27;s writer fails | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 24 · <a href="../index.html#unit-5">Reliable file operations</a></p>
+<h1>Preserve yesterday&#x27;s report when today&#x27;s writer fails</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>Writing directly to a report opens and truncates it before the writer runs. For readers that should see either the previous complete report or the new complete report, write a temporary file in the destination directory and rename it after success.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">cat &gt; publish.sh &lt;&lt;'BASH'
+tmp=$(mktemp ./.report.XXXXXXXX) || exit 1
+trap 'rm -f -- &quot;$tmp&quot;' EXIT
+if ! LC_ALL=C sort &lt; &quot;$1&quot; &gt; &quot;$tmp&quot;; then
+    exit 1
+fi
+mv -fT -- &quot;$tmp&quot; report || exit 1
+BASH
+printf 'last good\n' &gt; report
+bash publish.sh missing
+cat report
+</code></pre>
+<p>GNU <code>mktemp</code> creates a uniquely named file. The <code>EXIT</code> trap runs when the script exits and removes a leftover temp file. The rename happens within one directory on one filesystem. Readers opening the pathname see a complete version. That guarantee concerns visibility; surviving sudden power loss also depends on how file and directory data are synchronized.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>What is the first word of the report after <code>bash publish.sh missing</code> in this example?</p></div>
+<form class="prediction" data-answer="last" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>last</code></p><p>Opening the input fails before publication. The shell runs the cleanup trap and the previous report still contains <code>last good</code>.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Publish the sorted contents of a file containing <code>z</code> and <code>a</code>. Make a reference copy, rerun the script, and compare bytes. Try a missing input and compare again. Inspect the destination directory for leftover temporary files in both cases.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">printf 'z\na\n' &gt; source
+bash publish.sh source
+cp report expected
+bash publish.sh source &amp;&amp; cmp expected report
+bash publish.sh missing
+printf 'failed run=%s\n' &quot;$?&quot;
+cmp expected report
+ls -A
+</code></pre>
+<p>Both comparisons should succeed, and the failed run returns 1. The temporary file's mode becomes the report's mode when it is renamed. If readers require group access, set that mode on the temporary file before publication. GNU <code>mv -T</code> treats the destination as a filename even if someone supplies a directory.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read how <code>mktemp</code> creates the staged file and what a successful rename guarantees to concurrent readers. <a href="https://www.gnu.org/software/coreutils/manual/html_node/mktemp-invocation.html">GNU Coreutils, mktemp</a> · <a href="https://pubs.opengroup.org/onlinepubs/9799919799/functions/rename.html">POSIX rename</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0023-inspect-links-and-permissions.html" rel="prev"><small>Previous lesson</small>Work out which names refer to the same file</a><a href="0025-check-an-archive-by-restoring-it.html" rel="next"><small>Next lesson</small>Verify an archive by restoring it</a></nav>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distinguish a full disk from a failed check | Bash scripting on Linux</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../index.html#course-map">Course map</a> <a href="../index.html#practice">Practice setup</a> <a href="../reference/field-guide.html">Field guide</a> <a href="../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow">Lesson 39 · <a href="../index.html#unit-8">Portability and independent projects</a></p>
+<h1>Distinguish a full disk from a failed check</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>An unattended job should tell its operator whether a disk is healthy, above its usage threshold, or impossible to measure. Build a classifier that you can test with saved <code>df</code> output, then use it with a live read-only disk measurement.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><pre><code class="language-bash">LC_ALL=C df --output=pcent -- . &gt; live
+cat live
+printf 'Use%%\n 79%%\n' &gt; below
+printf 'Use%%\n 80%%\n' &gt; at
+printf 'Use%%\n  -\n' &gt; unknown
+</code></pre>
+<p>GNU <code>df --output=pcent</code> requests only the percentage of allocated filesystem space in use. In the C locale this yields a <code>Use%</code> header and a value such as <code>42%</code> for a single path. <code>du -sk .</code> answers a different question about space attributable to a directory tree. Those numbers can move independently.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>At a threshold of 80, which word should your classifier print for an observed value of exactly 80 percent? Enter <code>OK</code> or <code>HIGH</code>.</p></div>
+<form class="prediction" data-answer="HIGH" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>HIGH</code></p><p>The rule is “at or above.” An equality test catches a common threshold mistake.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Write <code>disk-level.sh LIMIT</code> to read this two-line capture from standard input. Accept a whole-number threshold from 1 through 100. For a valid measurement print <code>OK N%</code> and return 0 below the limit or <code>HIGH N%</code> and return 1 at or above it. An invalid limit, missing row, or malformed capture must produce a diagnostic, zero bytes on standard output, and status 2. Exercise both fixture cases, a missing row, trailing junk, and a real measurement.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-bash">cat &gt; disk-level.sh &lt;&lt;'BASH'
+export LC_ALL=C
+if [ &quot;$#&quot; -ne 1 ] || [[ ! $1 =~ ^([1-9][0-9]?|100)$ ]]; then
+    printf 'expected a limit from 1 to 100\n' &gt;&amp;2
+    exit 2
+fi
+awk -v limit=&quot;$1&quot; '
+    NR == 1 &amp;&amp; NF == 1 &amp;&amp; $1 == &quot;Use%&quot; { header=1; next }
+    NR == 2 &amp;&amp; NF == 1 &amp;&amp; $1 ~ /^[0-9]+%$/ {
+        value=$1
+        sub(/%$/, &quot;&quot;, value)
+        seen=1
+        next
+    }
+    { bad=1 }
+    END {
+        if (bad || !header || !seen) {
+            print &quot;invalid disk measurement&quot; &gt; &quot;/dev/stderr&quot;
+            exit 2
+        }
+        high=(value+0 &gt;= limit+0)
+        printf &quot;%s %d%%\n&quot;, high ? &quot;HIGH&quot; : &quot;OK&quot;, value
+        exit high
+    }
+'
+BASH
+for capture in below at unknown; do
+    bash disk-level.sh 80 &lt; &quot;$capture&quot;
+    printf 'status=%s\n' &quot;$?&quot;
+done
+(
+    if ! LC_ALL=C df --output=pcent -- . &gt; live; then
+        printf 'df failed\n' &gt;&amp;2
+        exit 2
+    fi
+    bash disk-level.sh 80 &lt; live
+)
+</code></pre>
+<p>The expected fixture statuses are 0, 1, and 2. Test a header alone and an extra third line before scheduling the command. The parentheses run the live check in a subshell. If <code>df</code> fails, that subshell exits with status 2 and your terminal stays open. Otherwise the caller receives the classifier's status.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Look up the available <code>df</code> output fields and what <code>du</code> counts in a directory tree. <a href="https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html">GNU Coreutils, df</a> · <a href="https://www.gnu.org/software/coreutils/manual/html_node/du-invocation.html">GNU Coreutils, du</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="0038-package-a-release-tree.html" rel="prev"><small>Previous lesson</small>Package a release tree</a><a href="0040-publish-a-validated-report.html" rel="next"><small>Next lesson</small>Publish a validated build report</a></nav>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach Tab which arguments your command accepts | Optional zsh appendix</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<script src="../../assets/practice.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a class="brand" href="../../index.html">Bash scripting</a>
+<nav aria-label="Course navigation"><a href="../../index.html#course-map">Course map</a> <a href="index.html#practice">Practice setup</a> <a href="../../reference/field-guide.html">Field guide</a> <a href="../../reference/toolbox.html">Linux toolbox</a></nav>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+<header class="page-title">
+<p class="eyebrow"><a href="index.html">Optional zsh appendix</a> · Lesson 06</p>
+<h1>Teach Tab which arguments your command accepts</h1>
+</header>
+<div class="page-grid">
+<article class="reading">
+<section class="intro rich" aria-label="Lesson outcome"><p>Write a completion for a command with three targets. After you type the first characters of a target, zsh's line editor will ask the completion function for candidates and insert the unique match.</p></section>
+<section id="terminal" aria-labelledby="terminal-title">
+<h2 id="terminal-title">At the terminal</h2><div class="rich"><p>Use the interactive <code>zsh -f</code> prompt from the <a href="index.html#practice">appendix setup</a>. Paste this block first.</p>
+<pre><code class="language-zsh">autoload -Uz compinit
+compinit -i -D
+course_task() { printf 'target=%s\n' &quot;${1:-none}&quot;; }
+_course_task() { _arguments '1:target:(build test package)'; }
+compdef _course_task course_task
+</code></pre>
+<p><code>compinit</code> initializes zsh's supplied completion system. <code>-i</code> skips directories it considers insecure, and <code>-D</code> disables automatic dumping of its state to disk. <code>compdef</code> associates your command with a completion function. The <code>_arguments</code> specification offers three words in the first argument position.</p>
+<p>On a <strong>new command line</strong>, type <code>course_task bu</code>, press the <strong>Tab key</strong>, then <strong>Return</strong>. The command should print <code>target=build</code>. Typing the letters “Tab” would supply ordinary input.</p></div>
+</section>
+<section id="predict" aria-labelledby="predict-title">
+<h2 id="predict-title">Predict</h2><div class="rich" id="prediction-question"><p>When you type <code>course_task te</code> and press Tab, which complete target name should appear?</p></div>
+<form class="prediction" data-answer="test" hidden>
+<label for="answer">Your prediction</label>
+<div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off"
+spellcheck="false" aria-describedby="prediction-question"><button type="submit">Check answer</button></div>
+<span role="status" aria-live="polite"></span>
+</form>
+<details class="answer-key"><summary>Reveal answer and explanation</summary>
+<div class="details-body"><p><strong>Answer</strong> <code>test</code></p><p>Only <code>test</code> begins with those letters in the list of candidates.</p></div></details>
+</section>
+<section id="exercise" aria-labelledby="exercise-title">
+<h2 id="exercise-title">Exercise</h2><div class="rich"><p>Add <code>publish</code> to the completion. Test <code>course_task pu</code> followed by Tab and Return. Then type <code>course_task unknown</code> by hand. Make the command itself reject unknown targets with status 2 and a diagnostic, so a script calling it gets the same protection as an interactive user.</p></div>
+<details class="worked-answer"><summary>Show a worked answer</summary>
+<div class="details-body"><pre><code class="language-zsh">_course_task() { _arguments '1:target:(build test package publish)'; }
+course_task() {
+    case ${1-} in
+        build|test|package|publish) printf 'target=%s\n' &quot;$1&quot; ;;
+        *) printf 'unknown target: %s\n' &quot;${1-}&quot; &gt;&amp;2; return 2 ;;
+    esac
+}
+course_task publish
+course_task unknown
+printf 'invalid status=%d\n' &quot;$?&quot;
+</code></pre>
+<p>The registered function name stays the same, so the next completion sees its new definition. <code>pu</code> now completes to <code>publish</code>. The manual invalid call returns 2. Completion assists at the prompt, while the command handles the arguments it actually receives.</p></div></details>
+</section>
+<section id="read" class="sources" aria-labelledby="read-title">
+<h2 id="read-title">Read the manual</h2><div class="rich"><p>Read the startup and utility-function sections for <code>compinit</code>, <code>compdef</code> and <code>_arguments</code>. The zsh line editor invokes the completion widget when you press Tab. <a href="https://zsh.sourceforge.io/Doc/Release/Completion-System.html">zsh completion system</a> · <a href="https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html">zsh line editor</a></p></div>
+</section>
+</article>
+<aside class="rail"><nav aria-label="Lesson sections"><p>On this page</p><ul>
+<li><a href="#terminal">At the terminal</a></li><li><a href="#predict">Predict</a></li>
+<li><a href="#exercise">Exercise</a></li><li><a href="#read">Read the manual</a></li>
+</ul></nav></aside>
+</div>
+<footer class="study-footer">
+<p>Something came out differently? Ask your tutor in the course chat. Include the command you ran and what it printed.</p>
+<nav class="pager" aria-label="Adjacent lessons">
+<a href="05-navigate-with-named-directories.html" rel="prev"><small>Previous lesson</small>Give a working tree a name</a><a href="07-autoload-a-function.html" rel="next"><small>Next lesson</small>Load a function only when it is called</a></nav>
+</footer>
+</main>
+</body>
+</html>
